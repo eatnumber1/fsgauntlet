@@ -2,3 +2,12 @@
 
 # For the notices of a release that links the harness.
 exports_files(["LICENSE"])
+
+# For //tools:pins_test.
+exports_files(
+    [
+        "MODULE.bazel",
+        "test/other_module/MODULE.bazel",
+    ],
+    visibility = ["//tools:__pkg__"],
+)
