@@ -86,21 +86,6 @@ build --per_file_copt=.*,-external/.*,-\\x40.*@-Wno-covered-switch-default
 # -Wc2y-extensions: __COUNTER__ inside the Abseil macros
 build --per_file_copt=.*,-external/.*,-\\x40.*@-Wno-c2y-extensions
 
-# Only in our C files (tools/base, tools/kernel_bugs, test/qemu), and where the
-# warning says that this C is not C++: the unsafe-buffer-usage family is a C++ check
-# (std::span is the C++ remedy, docs/rules/style/span-of-factory.md), and
-# implicit-void-ptr-cast is C's void* conversion.
-build --per_file_copt=.*\\.c$,-external/.*,-\\x40.*@-Wno-unsafe-buffer-usage
-build --per_file_copt=\
-.*\\.c$,-external/.*,-\\x40.*@-Wno-unsafe-buffer-usage-in-libc-call
-build --per_file_copt=.*\\.c$,-external/.*,-\\x40.*@-Wno-implicit-void-ptr-cast
-build --per_file_copt=\
-.*\\.c$,-external/.*,-\\x40.*@-Wno-declaration-after-statement
-#
-# tools/base/fhtest.c is carried unmodified, so its author's style is not ours
-# to fix.
-build --per_file_copt=tools/base/fhtest\\.c@-w
-#
 # ABSL_FLAG expands to a global constructor that registers the flag.
 build --per_file_copt=\
 .*_main\\.cc,-external/.*,-\\x40.*@-Wno-global-constructors

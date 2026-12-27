@@ -1,73 +1,73 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""The file system a guest test tests: its daemon and its guest images.
+"""The file system a guest test tests: its daemon.
 
-qemu_test and qemu_cc_test take it as `fs`, NO_DAEMON unless the test says
-otherwise. It is a struct, not a provider: the macros choose labels by the
-test's size while the package loads, and a provider is read only in analysis.
+qemu_cc_test takes it as `fs`, NO_DAEMON unless the test says otherwise. It is a
+struct, not a provider: the macro chooses labels by the test's size while the
+package loads, and a provider is read only in analysis.
 """
 
-load("//test/qemu:labels.bzl", "own")
-load(
-    "//test/qemu:refusals.bzl",
-    "fs_build_refusal",
-    "fs_daemon_refusal",
-    "guest_filesystem_refusal",
-)
+load("@bedrock//test/qemu:refusals.bzl", "refusal")
 
-# The image with a stand-in for the daemon, which serves every file system.
-_NO_DAEMON_IMAGE = own("//test/qemu:initramfs_no_dcfs")
+def guest_filesystem_refusal(name, daemons):
+    """Why guest_filesystem refuses this description, or None."""
+    if not name or "/" in name:
+        return refusal(
+            "guest_filesystem(): name \"%s\" is not a file name" % name,
+            "give the daemon's file name in the guest, with no slash",
+            "test/qemu/guest_filesystem.bzl, \"guest_filesystem: name\"",
+        )
+    if daemons and "plain" not in daemons:
+        return refusal(
+            "guest_filesystem(%s): daemons has no \"plain\"" % name,
+            "give the build that ships as daemons[\"plain\"]",
+            "test/qemu/guest_filesystem.bzl, \"guest_filesystem: daemons\"",
+        )
+    return None
 
-def guest_filesystem(name, daemons, images = {}, limits = None):
-    """Describes a file system to the guest test macros.
+def fs_daemon_refusal(name, daemons):
+    """Why a test cannot have the daemon of the file system `name`, or None."""
+    if not daemons:
+        return refusal(
+            "the file system %s has no daemon" % name,
+            "give the test the `fs` whose daemon it starts, or take " +
+            "`dcfs` out",
+            "test/qemu/guest_filesystem.bzl, \"guest_filesystem: daemons\"",
+        )
+    return None
+
+def guest_filesystem(name, daemons, tables = None):
+    """Describes a file system to qemu_cc_test.
 
     Args:
-        name: the daemon's file name in the guest of a qemu_cc_test
-            (/test/data/<name>).
+        name: the daemon's file name in the guest (/test/data/<name>).
         daemons: the daemon's label by build: "plain", the build that ships,
             and, where the file system has one, "checked", the testonly build
             that checks its own invariants. Empty for tests that start no
             daemon, such as those of the kernel's file systems.
-        images: the e2e initramfs's label by build: one for each of `daemons`,
-            and, where the file system has it, "sanitized" (the plain daemon
-            under ASan and UBSan). With no image at all, only qemu_cc_test
-            and a qemu_test with no_dcfs can test it.
-        limits: the timeout class of each of its tests, by label, as rows of
-            GUEST_LIMITS (guest_limits.bzl); None for a file system of this
-            repository, whose tests have their rows there.
+        tables: the guest_tables of its tests (guest_tables.bzl of bedrock),
+            where they are not given to each. With none, a test in another
+            repository has the timeout class "eternal".
 
     Returns:
         The struct, for `fs`.
     """
-    refusal = guest_filesystem_refusal(name, daemons, images)
-    if refusal:
-        fail(refusal)
-    return struct(
-        name = name,
-        daemons = daemons,
-        images = images,
-        limits = limits,
-    )
+    problem = guest_filesystem_refusal(name, daemons)
+    if problem:
+        fail(problem)
+    return struct(name = name, daemons = daemons, tables = tables)
 
 def fs_build(fs, size):
     """The daemon build a test of tier `size` runs when it names none.
 
-    The fast and presubmit tiers (small, medium) run the checked build, where
-    the file system has one, and the others the plain one.
+    The small and medium tiers run the checked build, where the file system has
+    one, and the others the plain one.
     """
-    refusal = fs_daemon_refusal(fs.name, fs.daemons)
-    if refusal:
-        fail(refusal)
+    problem = fs_daemon_refusal(fs.name, fs.daemons)
+    if problem:
+        fail(problem)
     if size in ("small", "medium") and "checked" in fs.daemons:
         return "checked"
     return "plain"
-
-def fs_image(fs, build):
-    """The label of the initramfs with the `build` daemon of `fs`."""
-    images = dict({"none": _NO_DAEMON_IMAGE}, **fs.images)
-    refusal = fs_build_refusal(fs.name, build, images)
-    if refusal:
-        fail(refusal)
-    return images[build]
 
 # No daemon: the test runs on the disks of the guest alone.
 NO_DAEMON = guest_filesystem(name = "none", daemons = {})

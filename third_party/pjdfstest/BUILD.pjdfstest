@@ -34,7 +34,7 @@
 # (not present in this project's busybox-only guest image) rather than
 # busybox's own `md5sum` applet.
 
-load("@fsgauntlet//test/qemu:guest_helper.bzl", "guest_helper_binary")
+load("@bedrock//test/qemu:guest_helper.bzl", "guest_helper_binary")
 
 genrule(
     name = "config_h",

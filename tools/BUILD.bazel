@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load("@bedrock//tools:style_checks_test.bzl", "style_checks_test")
-load("@rules_cc//cc:defs.bzl", "cc_library")
 
 # clang-tidy and bedrock's own checks over every C++ target here. A new package
 # has to be named in `findings`.
@@ -11,34 +9,9 @@ style_checks_test(
     approved_macros = "approved_macros.txt",
     findings = [
         "//examples/loopback:style_findings",
-        "//examples/no_daemon:style_findings",
         "//test/qemu:style_findings",
-        "//third_party/debian:style_findings",
-        "//third_party/linux:style_findings",
         "//third_party/ltp:style_findings",
-        "//tools/base:style_findings",
-        "//tools:style_findings",
     ],
     thin_syscall_twin_sites = "thin_syscall_twin_sites.txt",
     unordered_walk_sites = "unordered_walk_sites.txt",
 )
-
-# What the tests of the host scripts share: running a script as a subprocess
-# and reading what it exits with and prints (script_test.h).
-cc_library(
-    name = "script_test",
-    testonly = True,
-    srcs = ["script_test.cc"],
-    hdrs = ["script_test.h"],
-    visibility = ["//visibility:public"],
-    deps = [
-        "@bedrock//bedrock:status",
-        "//test/qemu:spawn",
-        "@absl//absl/status",
-        "@absl//absl/status:status_macros",
-        "@absl//absl/status:statusor",
-        "@absl//absl/strings",
-    ],
-)
-
-style_findings_here()

@@ -1,14 +1,2 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # The descriptors of the harness itself, not those of a file system under test.
-test/qemu/uml_mconsole_test.cc|TEST|thin_syscall_twin|1
-test/qemu/fake_uml_console.cc|Say|thin_syscall_twin|1
-test/qemu/fake_uml_console.cc|Serve|thin_syscall_twin|1
-test/qemu/uml_console.cc|UmlAnnounce|thin_syscall_twin|1
-test/qemu/uml_console.cc|CopyChunk|thin_syscall_twin|2
-third_party/linux/qemu_boot_init.cc|CheckDmTarget|thin_syscall_twin|1
-third_party/linux/qemu_boot_init.cc|CheckFusePassthrough|thin_syscall_twin|3
-third_party/linux/qemu_boot_init.cc|CheckLoop|thin_syscall_twin|2
-third_party/linux/qemu_boot_init.cc|CheckOverlay|thin_syscall_twin|1
-third_party/linux/qemu_boot_init.cc|MountPseudo|thin_syscall_twin|1
-third_party/linux/qemu_boot_init.cc|OpenConsole|thin_syscall_twin|1
-third_party/linux/qemu_boot_init.cc|WriteCommand|thin_syscall_twin|1

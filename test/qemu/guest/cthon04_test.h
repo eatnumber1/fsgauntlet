@@ -52,6 +52,7 @@
 #include "bedrock/testonly/process.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "test/qemu/guest/daemon_mount.h"
 #include "test/qemu/guest/error_lines.h"
 #include "test/qemu/guest/guest.h"
 #include "test/qemu/guest/nfs_server.h"
@@ -597,13 +598,10 @@ class Cthon04Test : public testing::Test {
     return absl::OkStatus();
   }
 
-  // The file system under test on `source`, mounted at `mount`: dcfs, unless
-  // the tests of another one override this.
-  virtual absl::StatusOr<std::unique_ptr<DcfsMount> absl_nonnull>
-  StartFileSystem(const std::string &source, const std::string &mount) const {
-    return DcfsMount::Start(
-        {.source = source, .mountpoint = mount, .cache_db = "/cache/dcfs.db"});
-  }
+  // The file system under test on `source`, mounted at `mount`.
+  virtual absl::StatusOr<std::unique_ptr<DaemonMount> absl_nonnull>
+  StartFileSystem(const std::string &source,
+                  const std::string &mount) const = 0;
 
   // Unexports everything and stops nfsd, if StartServer started it.
   absl::Status StopNfsd() {
@@ -638,7 +636,7 @@ class Cthon04Test : public testing::Test {
   std::unique_ptr<Background> absl_nullable statd_;
   std::unique_ptr<Background> absl_nullable idmapd_;
   std::unique_ptr<Background> absl_nullable mountd_;
-  std::unique_ptr<DcfsMount> absl_nullable dcfs_;
+  std::unique_ptr<DaemonMount> absl_nullable dcfs_;
   bool nfsd_started_ = false;
 };
 

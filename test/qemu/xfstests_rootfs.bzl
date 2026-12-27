@@ -48,13 +48,13 @@ def xfstests_rootfs(
             for helper in XFSTESTS_HELPERS + XFSTESTS_VFS_HELPERS
         ]
     ] + helpers
-    busybox = own("//test/env:busybox")
-    userland = own("//test/env:xfstests_userland")
+    busybox = own("@bedrock//test/env:busybox")
+    userland = own("@bedrock//test/env:xfstests_userland")
     scripts = own("@xfstests//:scripts")
     mkguest_rootfs = own("//test/qemu:mkguest_rootfs")
-    debugfs = own("//test/env:debugfs")
-    mke2fs = own("//test/env:mke2fs")
-    mke2fs_conf = own("//third_party/e2fsprogs:mke2fs.conf")
+    debugfs = own("@bedrock//test/env:debugfs")
+    mke2fs = own("@bedrock//test/env:mke2fs")
+    mke2fs_conf = own("@bedrock//third_party/e2fsprogs:mke2fs.conf")
     native.genrule(
         name = name,
         testonly = 1,
@@ -84,7 +84,7 @@ def xfstests_rootfs(
             debugfs,
             mke2fs,
             mke2fs_conf,
-            own("//test/env:host_tools_root"),
+            own("@bedrock//test/env:host_tools_root"),
         ],
         visibility = visibility,
     )

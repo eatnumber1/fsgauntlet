@@ -11,6 +11,7 @@
 
 #include <cerrno>
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <string_view>
 
@@ -33,6 +34,7 @@
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "test/qemu/guest/cthon04_test.h"
+#include "test/qemu/guest/daemon_mount.h"
 #include "test/qemu/guest/guest.h"
 #include "test/qemu/guest/nfs_server.h"
 #include "test/qemu/guest/rootfs_image.h"
@@ -402,7 +404,14 @@ TEST(Cthon04RollbackTest,
   }
 }
 
-using Cthon04FailureTest = Cthon04Test;
+class Cthon04FailureTest : public Cthon04Test {
+ protected:
+  // No test here gets as far as a file system.
+  absl::StatusOr<std::unique_ptr<DaemonMount> absl_nonnull> StartFileSystem(
+      const std::string &source, const std::string &) const override {
+    return UnimplementedErrorBuilder() << "no file system for " << source;
+  }
+};
 
 TEST_F(Cthon04FailureTest, EachFailedSpawnReleasesMountsAndEarlierChildren) {
   // rpcbind, statd, idmapd, nfsd's command, mountd: fail each fork once.

@@ -7,7 +7,7 @@ differential that third_party/pynfs/README.md specifies, which
 """
 
 load("//test/qemu:labels.bzl", "own", "own_location")
-load("//test/qemu:qemu_test.bzl", "qemu_test")
+load("@bedrock//test/qemu:qemu_test.bzl", "qemu_test")
 
 # Not under the sanitizers (so the shards have no uml_sanitizers): the runner
 # (//third_party/pynfs:runner) is guest software exec'd inside the
@@ -67,11 +67,11 @@ def pynfs_rootfs(name, filesystem, visibility = None):
         own("//third_party/pynfs:runner"),
     ] + ([filesystem] if filesystem else [])
     tools = [
-        own("//third_party/debian:mkrootfs"),
-        own("//third_party/e2fsprogs:mke2fs.conf"),
-        own("//test/env:debugfs"),
-        own("//test/env:host_tools_root"),
-        own("//test/env:mke2fs"),
+        own("@bedrock//third_party/debian:mkrootfs"),
+        own("@bedrock//third_party/e2fsprogs:mke2fs.conf"),
+        own("@bedrock//test/env:debugfs"),
+        own("@bedrock//test/env:host_tools_root"),
+        own("@bedrock//test/env:mke2fs"),
     ]
     native.genrule(
         name = name,
@@ -81,12 +81,12 @@ def pynfs_rootfs(name, filesystem, visibility = None):
             own("@pynfs//:all"),
         ] + files,
         outs = [name + ".ext4"],
-        cmd = own_location("//third_party/debian:mkrootfs") + " " +
+        cmd = own_location("@bedrock//third_party/debian:mkrootfs") + " " +
               "--flat " + own_location("@debian//:flat") + " " +
               "--out $@ --size 768M " +
-              "--mke2fs " + own_location("//test/env:mke2fs") + " " +
-              "--debugfs " + own_location("//test/env:debugfs") + " " +
-              "--mke2fs-conf " + own_location("//third_party/e2fsprogs:mke2fs.conf") + " " +
+              "--mke2fs " + own_location("@bedrock//test/env:mke2fs") + " " +
+              "--debugfs " + own_location("@bedrock//test/env:debugfs") + " " +
+              "--mke2fs-conf " + own_location("@bedrock//third_party/e2fsprogs:mke2fs.conf") + " " +
               "--source-date-epoch 1796908391 " +
               # The whole pinned tree at /opt/pynfs: every $(location) of the
               # @pynfs filegroup carries the external-repository prefix
