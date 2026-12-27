@@ -148,6 +148,9 @@ GUEST_LIMITS = {
     "//test/qemu:sysrq_spin_test": ("moderate", 35, 60.2, 61.1, "2026-12-26", "msan"),
     "//test/qemu:sysrq_spin_test_uml": ("moderate", 9, 60, 60.6, "2026-12-26", "plain"),
     "//test/qemu:tt_bound_test_uml": ("eternal", 14, 154, 656.9, "2026-12-26", "plain"),
+    "//test/qemu:guest_test": ("moderate", 147, 6.0, 30.4, "2026-12-19", "plain"),
+    "//tools/base:nfs_stock_trace_test": ("short", 92, 4.65, 10.8, "2026-12-19", "plain"),
+    "//tools/base:stress_phase_test": ("moderate", 90, 3.9, 24.9, "2026-12-19", "plain"),
 }
 
 # shrink-only list: see test/qemu/guest_limits_unmeasured.txt

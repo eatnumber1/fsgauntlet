@@ -262,3 +262,5 @@
 //test/qemu:time_travel_unseeded_random_test_uml | io_counters | guest/time_travel_random_test.cc:73 reads a block device's stat file
 //test/qemu:time_travel_unseeded_random_test_uml | virtio_disk_names | guest/time_travel_random_test.cc:73 names a disk by its kernel name in sysfs
 //test/qemu:xfs_features_test | module_xfs | the modules bundle has xfs
+//tools/base:nfs_stock_trace_test | kprobes | mounts tracefs: tools/base/nfs_stock_trace_test.cc reads /sys/kernel/tracing, which only a kernel with the options of kprobes has
+//tools/base:nfs_stock_trace_test | module_nfsv4 | the modules bundle has nfsv4

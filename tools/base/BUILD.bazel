@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//test/qemu:qemu_cc_test.bzl", "qemu_cc_test")
+load("//test/qemu:wrapper_calls.bzl", "wrapped_qemu_cc_test")
 load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 
 # A target of this package includes only headers of its direct deps
@@ -111,6 +113,58 @@ cc_library(
     srcs = ["waitexit.c"],
     hdrs = ["testutil.h"],
     visibility = ["//test/qemu:__pkg__"],
+)
+
+wrapped_qemu_cc_test(
+    name = "nfs_stock_trace_test",
+    wrappers = "suite",
+    size = "small",
+    srcs = ["nfs_stock_trace_test.cc"],
+    # Test-local libc faults; ordinary calls still reach the guest kernel.
+    linkopts = [
+        "-Wl,--wrap=fstatat64",
+        "-Wl,--wrap=mkdirat",
+        "-Wl,--wrap=openat64",
+        "-Wl,--wrap=unlinkat",
+        "-Wl,--wrap=write",
+    ],
+    modules = ["nfsv4"],
+    deps = [
+        "@bedrock//bedrock/testonly:wrapper_calls",
+        ":nfs_stock_trace",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@absl//absl/base:no_destructor",
+        "@absl//absl/base:nullability",
+        "@absl//absl/cleanup",
+        "@absl//absl/status",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/strings",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+qemu_cc_test(
+    name = "stress_phase_test",
+    size = "small",
+    srcs = ["stress_phase_test.cc"],
+    deps = [
+        ":stress_phase",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
 )
 
 style_findings_here()
