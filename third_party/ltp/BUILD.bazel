@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
+
+# configure needs pkg-config even when none of its optional libs is used.
+cc_binary(
+    name = "pkg_config",
+    testonly = True,
+    srcs = ["pkg_config_stub.cc"],
+    linkstatic = True,
+    deps = ["@bedrock//bedrock:span_of"],
+    visibility = ["//visibility:public"],
+)
+
+style_findings_here()

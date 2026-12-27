@@ -1,0 +1,337 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
+load(":debian.bzl", "debian_file", "debian_tree")
+load(
+    ":trixie_packages.bzl",
+    "TRIXIE_GUEST",
+    "TRIXIE_HOST",
+    "TRIXIE_PYTHON",
+    "TRIXIE_TEST",
+    "TRIXIE_XFSTESTS",
+)
+load(":trixie.bzl", "KBUILD_USERS", "trixie_host_tools", "trixie_python_tool")
+
+# @debian is the apt.install dependency_set (MODULE.bazel); :flat is
+# rules_distroless's own `flatten` rule merging every resolved package's
+# data.tar (our 22 explicitly requested packages plus everything they pull
+# in transitively -- 150 packages total as of this pin) into one tar.
+#
+# The image is made without privilege by mkrootfs: it unpacks
+# @debian//:flat into a directory (following the tar's own symlinks only
+# inside it), makes the filesystem with trixie's mke2fs -d (mke2fs cannot read
+# a tar) and sets ownership and modes with debugfs. mke2fs and debugfs are the
+# wrappers that run trixie's glibc binaries on this host through their own
+# loader (debian_tool, trixie.bzl).
+# The profile is third_party/e2fsprogs/mke2fs.conf. See README.md's
+# "Ownership" section.
+cc_binary(
+    name = "mkrootfs",
+    testonly = True,
+    srcs = ["mkrootfs_main.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":mkrootfs_lib",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@absl//absl/base:nullability",
+        "@absl//absl/container:flat_hash_map",
+        "@absl//absl/container:flat_hash_set",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+# What mkrootfs does (mkrootfs.h).
+cc_library(
+    name = "mkrootfs_lib",
+    testonly = True,
+    srcs = ["mkrootfs.cc"],
+    hdrs = ["mkrootfs.h"],
+    visibility = ["//test/qemu:__pkg__"],
+    deps = [
+        ":rootfs_tree",
+        ":tar_entries",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:files",
+        "@absl//absl/cleanup",
+        "@absl//absl/container:btree",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+# The files of an image, before there is one.
+cc_library(
+    name = "rootfs_tree",
+    testonly = True,
+    srcs = ["rootfs_tree.cc"],
+    hdrs = ["rootfs_tree.h"],
+    visibility = ["//test/qemu:__pkg__"],
+    deps = [
+        ":tar_entries",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:files",
+        "@absl//absl/container:btree",
+        "@absl//absl/container:flat_hash_map",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+    ],
+)
+
+# Reads and writes tar files.
+cc_library(
+    name = "tar_entries",
+    testonly = True,
+    srcs = ["tar_entries.cc"],
+    hdrs = ["tar_entries.h"],
+    visibility = ["//test/qemu:__pkg__"],
+    deps = [
+        "@bedrock//bedrock:status",
+        "@absl//absl/algorithm:container",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+# What an image holds, as debugfs says.
+cc_library(
+    name = "image_inodes",
+    testonly = True,
+    srcs = ["image_inodes.cc"],
+    hdrs = ["image_inodes.h"],
+    visibility = ["//test/qemu:__pkg__"],
+    deps = [
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:subprocess",
+        "@absl//absl/base:no_destructor",
+        "@absl//absl/container:btree",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@re2",
+    ],
+)
+
+genrule(
+    name = "rootfs",
+    testonly = True,
+    srcs = ["@debian//:flat"],
+    outs = ["rootfs-debian.ext4"],
+    cmd = "$(location :mkrootfs) --flat $(location @debian//:flat) " +
+          "--out $@ --size 768M " +
+          "--mke2fs $(location //test/env:mke2fs) " +
+          "--debugfs $(location //test/env:debugfs) " +
+          "--mke2fs-conf $(location //third_party/e2fsprogs:mke2fs.conf) " +
+          # e2fsprogs's clock: the newest snapshot's timestamp (MODULE.bazel,
+          # the trixie-security sources_list: 20261210T131311Z), later than
+          # every package's mtime. mkrootfs fails if a package is newer,
+          # so move this with the snapshot pin.
+          "--source-date-epoch 1796908391",
+    tools = [
+        ":mkrootfs",
+        "//third_party/e2fsprogs:mke2fs.conf",
+        "//test/env:debugfs",
+        "//test/env:host_tools_root",
+        "//test/env:mke2fs",
+    ],
+    visibility = ["//test/qemu:__pkg__"],
+)
+
+# The same image with the three pinned cthon04 lock binaries (tlock, tlocklfs,
+# tlock64 of @cthon04, third_party/cthon04/README.md) in /usr/local/bin: the
+# guest //test/qemu:cthon04_* tests mount and chroot into it. Laid with
+# --tree like rootfs_pynfs's files; the binaries are built with a
+# deterministic toolchain, so the image is reproducible too.
+genrule(
+    name = "rootfs_cthon04",
+    testonly = 1,
+    srcs = [
+        "@debian//:flat",
+        "@cthon04//:tlock",
+        "@cthon04//:tlock64",
+        "@cthon04//:tlocklfs",
+    ],
+    outs = ["rootfs-cthon04.ext4"],
+    cmd = "$(location :mkrootfs) --flat $(location @debian//:flat) " +
+          "--out $@ --size 768M " +
+          "--mke2fs $(location //test/env:mke2fs) " +
+          "--debugfs $(location //test/env:debugfs) " +
+          "--mke2fs-conf $(location //third_party/e2fsprogs:mke2fs.conf) " +
+          "--source-date-epoch 1796908391 " +
+          # An empty prefix names each by its basename: the binaries are generated
+          # files, whose paths carry the build configuration.
+          "--tree /usr/local/bin= " +
+          "$(locations @cthon04//:tlock) $(locations @cthon04//:tlock64) " +
+          "$(locations @cthon04//:tlocklfs)",
+    tools = [
+        ":mkrootfs",
+        "//third_party/e2fsprogs:mke2fs.conf",
+        "//test/env:debugfs",
+        "//test/env:host_tools_root",
+        "//test/env:mke2fs",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# What the headers of a tar say of the image made from it.
+cc_library(
+    name = "rootfs_expectation",
+    testonly = True,
+    srcs = ["rootfs_expectation.cc"],
+    hdrs = ["rootfs_expectation.h"],
+    deps = [
+        ":image_inodes",
+        ":tar_entries",
+        "@bedrock//bedrock:status",
+        "@absl//absl/container:btree",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+cc_test(
+    name = "rootfs_expectation_test",
+    size = "small",
+    timeout = "short",
+    srcs = ["rootfs_expectation_test.cc"],
+    deps = [
+        ":image_inodes",
+        ":rootfs_expectation",
+        ":tar_entries",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@absl//absl/container:btree",
+        "@absl//absl/status",
+        "@absl//absl/status:status_matchers",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# What a debian_tree runs over the unpacked files (tree_links.h).
+cc_library(
+    name = "tree_links_lib",
+    srcs = ["tree_links.cc"],
+    hdrs = ["tree_links.h"],
+    deps = [
+        "@absl//absl/status",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+    ],
+)
+
+cc_binary(
+    name = "tree_links",
+    srcs = ["tree_links_main.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":tree_links_lib",
+        "@bedrock//bedrock:span_of",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+# The program every debian_tool is (debian_exec.cc).
+cc_binary(
+    name = "debian_exec",
+    srcs = ["debian_exec.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@bedrock//bedrock:span_of",
+        "//test/qemu:null_terminated_span",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+debian_tree(
+    name = "trixie_host_tree",
+    debs = ["@trixie_host//%s:data" % p for p in TRIXIE_HOST],
+    # The kernel builds only: a test that carried its 9,490 files would stage
+    # each of them (trixie_packages.bzl, TRIXIE_TEST).
+    visibility = KBUILD_USERS,
+)
+
+debian_tree(
+    name = "trixie_test_tree",
+    debs = ["@trixie_host//%s:data" % p for p in TRIXIE_TEST],
+    visibility = ["//visibility:public"],
+)
+
+debian_tree(
+    name = "trixie_guest_tree",
+    debs = ["@trixie_guest//%s:data" % p for p in TRIXIE_GUEST],
+    visibility = ["//visibility:public"],
+)
+
+# The python3 of the kernel builds, in a tree of its own: only the kernel
+# build runs it (third_party/linux/linux.bzl, _ABSENT), and no other tool's
+# inputs change with it.
+debian_tree(
+    name = "trixie_python_tree",
+    debs = ["@trixie_python//%s:data" % p for p in TRIXIE_PYTHON],
+    visibility = ["//visibility:public"],
+)
+
+debian_tree(
+    name = "trixie_xfstests_tree",
+    debs = ["@trixie_xfstests//%s:data" % p for p in TRIXIE_XFSTESTS],
+    visibility = ["//visibility:public"],
+)
+
+# The static busybox of the guests and of the host-side tools, and the qboot
+# ROM the microvm machine boots: files of the trees, for the consumers that
+# take a file (//test/env:busybox, //test/env:qboot).
+debian_file(
+    name = "busybox_static",
+    path = "usr/bin/busybox",
+    tree = ":trixie_guest_tree",
+    visibility = ["//visibility:public"],
+)
+
+debian_file(
+    name = "qboot_rom",
+    path = "usr/share/qemu/qboot.rom",
+    tree = ":trixie_test_tree",
+    visibility = ["//visibility:public"],
+)
+
+# util-linux's flock for the busybox guests (busybox has no flock applet):
+# the package of the xfstests set (already resolved and pinned) with libc6,
+# the only library flock needs, so the guest set stays as it is. The e2e
+# initramfs installs usr/bin/flock from it (mkinitramfs.sh, install_debian).
+debian_tree(
+    name = "trixie_flock_tree",
+    debs = [
+        "@trixie_xfstests//libc6:data",
+        "@trixie_xfstests//util-linux:data",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# One debian_tool per host tool (trixie.bzl).
+HOST_TOOLS = trixie_host_tools(":trixie_host_tree", ":trixie_test_tree")
+
+# The kernel builds' python3, over its own tree.
+PYTHON_TOOLS = [trixie_python_tool(":trixie_python_tree")]
+
+style_findings_here()

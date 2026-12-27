@@ -2,9 +2,20 @@
 module(name = "fsgauntlet", version = "0.1.0")
 
 bazel_dep(name = "abseil-cpp", version = "20260817.0", repo_name = "absl")
+bazel_dep(name = "bazel_lib", version = "3.1.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "bedrock")
+bazel_dep(name = "fusewire")
 bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
+bazel_dep(name = "libaio", version = "0.3.113.bcr.2")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "re2", version = "2025-11-05.bcr.1")
+bazel_dep(name = "ringwork")
 bazel_dep(name = "rules_cc", version = "0.2.25")
+bazel_dep(name = "rules_distroless", version = "0.9.4")
+bazel_dep(name = "rules_shell", version = "0.8.0")
+bazel_dep(name = "sqlite3", version = "3.53.4", repo_name = "sqlite")
+bazel_dep(name = "zlib", version = "1.3.2")
 
 # https://github.com/eatnumber1/bedrock. A project that depends on this one has
 # to write this override too: Bazel reads only the root module's.
@@ -14,8 +25,708 @@ git_override(
     remote = "https://github.com/eatnumber1/bedrock.git",
 )
 
+# https://github.com/eatnumber1/fusewire, which the loopback example is
+# written with, and ringwork, which fusewire needs. The same goes for them.
+git_override(
+    module_name = "fusewire",
+    commit = "a0cd5e6ff9299f58491a095952666a9e82b89604",
+    remote = "https://github.com/eatnumber1/fusewire.git",
+)
+
+git_override(
+    module_name = "ringwork",
+    commit = "9512ded5581cb57ec34e41de02d353e0d42bae1c",
+    remote = "https://github.com/eatnumber1/ringwork.git",
+)
+
 # The compiler. Without these lines Bazel takes the machine's, without a word.
 llvm = use_extension("@bedrock//third_party/llvm:toolchain.bzl", "toolchain")
-use_repo(llvm, "llvm_toolchain")
+use_repo(llvm, "llvm_release", "llvm_toolchain")
 
 register_toolchains("@llvm_toolchain//:all")
+
+# libaio, and liburing below: linked only into the testonly xfstests programs of the
+# guest (third_party/xfstests/README.md).
+
+# pjdfstest (step 4.5): github.com/pjd/pjdfstest, pinned to the current
+# master commit as of 2026-09-27. See third_party/pjdfstest/BUILD.pjdfstest
+# for how it's built (no autoconf; config.h is hand-written for Linux/
+# glibc) and 0001-linux-portability.patch for the two guest-shell fixes
+# (tests/conf's filesystem-type detection, tests/misc.sh's use of
+# `openssl md5` where this project's busybox-only guest has no openssl).
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "pjdfstest",
+    build_file = "//third_party/pjdfstest:BUILD.pjdfstest",
+    integrity = "sha256-IAXN2Dt2IEF3zxNnkrHyBYp0GLT8WyA/USdKaYVH11Q=",
+    patch_args = ["-p1"],
+    patches = [
+        "//third_party/pjdfstest:0001-linux-portability.patch",
+        "//third_party/pjdfstest:0002-sleep-margin.patch",
+    ],
+    strip_prefix = "pjdfstest-85a8aea9e685999ef0540392fd80535f873d7ff7",
+    url = "https://github.com/pjd/pjdfstest/archive/85a8aea9e685999ef0540392fd80535f873d7ff7.tar.gz",
+)
+
+# xfstests (step 11.2b): github.com/kdave/xfstests (a mirror of xfstests-dev),
+# tag v2026.05.17. Only ltp/fsstress.c and ltp/fsx.c are built, as test-only
+# binaries; GPL-2.0, never copied into the repository. See
+# third_party/xfstests/README.md.
+http_archive(
+    name = "xfstests",
+    build_file = "//third_party/xfstests:BUILD.xfstests",
+    integrity = "sha256-N//Niuj3qKt4iBNwj2eun8XvzLzZPg+3/7niSy0W45M=",
+    patch_args = ["-p1"],
+    patches = ["//third_party/xfstests:0001-dcfs-guest.patch"],
+    strip_prefix = "xfstests-2026.05.17",
+    url = "https://github.com/kdave/xfstests/archive/refs/tags/v2026.05.17.tar.gz",
+)
+
+# xfsprogs 6.13.0 (the version of the guest's Debian xfsprogs, from the same
+# snapshot): libhandle's two files, LGPL-2.1, built statically into the
+# testonly src/t_immutable of xfstests and never copied into the repository.
+# See third_party/xfsprogs/README.md.
+http_archive(
+    name = "xfsprogs",
+    build_file = "//third_party/xfsprogs:BUILD.xfsprogs",
+    integrity = "sha256-BFmTP5PZTIK8J4nnvWN0InPZ10IHza5n3DAyA42ggzc=",
+    strip_prefix = "xfsprogs-6.13.0",
+    url = "https://snapshot.debian.org/archive/debian/20261006T082722Z/pool/main/x/xfsprogs/xfsprogs_6.13.0.orig.tar.xz",
+)
+
+# LTP (F1131): github.com/linux-test-project/ltp, tag 20260930, the full
+# release tarball (it ships the pre-generated configure; a git archive would
+# not). lib/ is built as a cc_library and the fcntl and flock lock
+# tests as test-only binaries for the QEMU guest; GPL-2.0, test-only, never
+# copied into the repository. testcases/open_posix_testsuite/BUILD is a
+# plain-text build-notes file, not a Makefile or a Bazel file; it is removed
+# (as compat/zlib's are, above) so that //... loads; the pkg-config stub
+# (//third_party/ltp:pkg_config) is built in-tree, because the
+# tarball has no pkg-config and configure fails fatally when none is on the
+# PATH. See third_party/ltp/README.md.
+http_archive(
+    name = "ltp",
+    build_file = "//third_party/ltp:BUILD.ltp",
+    integrity = "sha256-uYN0gRNPpuq86RwvulfZZpX4E2BGj4PhHmmCWErU0p0=",
+    patch_cmds = ["rm -f testcases/open_posix_testsuite/BUILD"],
+    strip_prefix = "ltp-full-20260930",
+    url = "https://github.com/linux-test-project/ltp/releases/download/20260930/ltp-full-20260930.tar.xz",
+)
+
+# pynfs (F1131): github.com/linux-nfs/pynfs, the NFSv4 server
+# conformance suite (it speaks the protocol itself, so it tests knfsd serving
+# a dcfs export with no kernel NFS client in between), tag pynfs-0.5. Nothing
+# is compiled: the suite's XDR-generated modules (nfs4_const.py and friends,
+# which the repository does not ship) are generated by the pinned
+# xdr/xdrgen.py, which the in-guest runner (third_party/pynfs/pynfs_runner.cc)
+# runs in the pynfs guest with the guest's python3 (apt.install, python3) and
+# PLY from the distribution's python3-ply package. The lock functions (LOCK,
+# LOCKT, LOCKU, RELEASE_LOCKOWNER) are NFSv4.0 suite tests
+# (nfs4.0/servertests/); the reboot and RECLAIM_COMPLETE groups are run from
+# the same tree's nfs4.1/server41tests/. GPL-2.0, test-only, never linked into
+# a dcfs binary (docs/rules/licenses/gpl-no-linking.md); see
+# third_party/pynfs/README.md for the pin, the licence reading and the map of
+# the suite's locking-group behaviour. Patch 0001-no-rpc-timeout.patch
+# takes the 4.0 client's 15 second socket timeout off; 0002-unique-owners.patch
+# names its lock owners and verifier by a count, not the time.
+http_archive(
+    name = "pynfs",
+    build_file = "//third_party/pynfs:BUILD.pynfs",
+    integrity = "sha256-DjpKAhA5ou36tIxCqvjpc+MtoG9m9FCL+gi81Kjj8Lg=",
+    patch_args = ["-p1"],
+    patches = [
+        "//third_party/pynfs:0001-no-rpc-timeout.patch",
+        "//third_party/pynfs:0002-unique-owners.patch",
+    ],
+    strip_prefix = "pynfs-pynfs-0.5",
+    url = "https://github.com/linux-nfs/pynfs/archive/refs/tags/pynfs-0.5.tar.gz",
+)
+
+# cthon04: the Connectathon NFS test suite, from its official GitHub mirror.
+# Its lock tests (lock/tlock.c) are built as test-only guest binaries and are
+# to replace the hand-written lock tests (planned; only tlock1 runs so far).
+# The pin, its licence and the test map are third_party/cthon04/README.md.
+http_archive(
+    name = "cthon04",
+    build_file = "//third_party/cthon04:BUILD.cthon04",
+    integrity = "sha256-u9fxP6Jrkr2NtHOu2cwwQKSQMxx1pbOnfgHDE1CV2Xs=",
+    strip_prefix = "cthon04-86a4501a6e1e415844dc632894a85a5253cc1505",
+    url = "https://github.com/linux-nfs/cthon04/archive/86a4501a6e1e415844dc632894a85a5253cc1505.tar.gz",
+)
+
+# F1338 S1 and S10: Debian trixie. One rules_distroless apt extension
+# instance, five dependency sets (third_party/debian/README.md, "Trixie"): the
+# NFS-test rootfs (debian, with its transitive packages), the tools that run on
+# the host through the glibc loader (trixie_host), the programs the guest runs (trixie_guest) and xfstests'
+# (trixie_xfstests), and the python3 of the kernel builds alone (trixie_python,
+# F1541). trixie and trixie-updates come from archive run
+# 20261006T082722Z; trixie-security from its own archive run, the run of the
+# sysroot libc6 below.
+#
+# The extension only resolves: the build's packages come from what it resolved,
+# checked in as third_party/debian/pinned.json (README.md, "The lock"). A
+# module that depends on this one does not resolve them, hence dev_dependency.
+trixie = use_extension(
+    "@rules_distroless//apt:extensions.bzl",
+    "apt",
+    dev_dependency = True,
+)
+
+trixie.sources_list(
+    architectures = ["amd64"],
+    components = ["main"],
+    suites = ["trixie", "trixie-updates"],
+    types = ["deb"],
+    uris = ["https://snapshot.debian.org/archive/debian/20261006T082722Z"],
+)
+
+trixie.sources_list(
+    architectures = ["amd64"],
+    components = ["main"],
+    suites = ["trixie-security"],
+    types = ["deb"],
+    uris = ["https://snapshot.debian.org/archive/debian-security/20261210T131311Z"],
+)
+
+trixie.install(
+    dependency_set = "debian",
+    packages = [
+        "attr",
+        "bash",
+        "btrfs-progs",
+        "coreutils",
+        "diffutils",
+        "e2fsprogs",
+        "findutils",
+        "grep",
+        "iproute2",
+        "mawk",
+        "mount",
+        "nfs-common",
+        "nfs-kernel-server",
+        "procps",
+        "python3",
+        "python3-ply",
+        "python3-standard-xdrlib",
+        "quota",
+        "strace",
+        "systemd",
+        "systemd-sysv",
+        "util-linux",
+        "xfsprogs",
+    ],
+    suites = ["trixie", "trixie-updates", "trixie-security"],
+)
+
+trixie.install(
+    dependency_set = "trixie_host",
+    packages = [
+        "adduser",
+        "base-passwd",
+        "bc",
+        "binutils",
+        "binutils-common",
+        "binutils-x86-64-linux-gnu",
+        "bison",
+        "btrfs-progs",
+        "busybox-static",
+        "coreutils",
+        "dash",
+        "debconf",
+        "diffutils",
+        "dmsetup",
+        "dwarves",
+        "e2fsprogs",
+        "findutils",
+        "flex",
+        "gawk",
+        "gcc-14-base",
+        "grep",
+        "guile-3.0-libs",
+        "gzip",
+        "ipxe-qemu",
+        "libacl1",
+        "libaio1t64",
+        "libasound2-data",
+        "libasound2t64",
+        "libatomic1",
+        "libattr1",
+        "libaudit-common",
+        "libaudit1",
+        "libbinutils",
+        "libblkid1",
+        "libbpf1",
+        "libbrlapi0.8",
+        "libbsd0",
+        "libbz2-1.0",
+        "libc-bin",
+        "libc-dev-bin",
+        "libc6",
+        "libc6-dev",
+        "libcacard0",
+        "libcap-ng0",
+        "libcap2",
+        "libcapstone5",
+        "libcom-err2",
+        "libcrypt-dev",
+        "libcrypt1",
+        "libctf-nobfd0",
+        "libctf0",
+        "libdaxctl1",
+        "libdb5.3t64",
+        "libdebconfclient0",
+        "libdevmapper1.02.1",
+        "libdw1t64",
+        "libedit2",
+        "libelf-dev",
+        "libelf1t64",
+        "libexecs1",
+        "libext2fs2t64",
+        "libfdt1",
+        "libffi8",
+        "libfuse3-4",
+        "libgc1",
+        "libgcc-s1",
+        "libgdbm-compat4t64",
+        "libgdbm6t64",
+        "libglib2.0-0t64",
+        "libgmp10",
+        "libgnutls30t64",
+        "libgprofng0",
+        "libhogweed6t64",
+        "libibverbs1",
+        "libicu76",
+        "libidn2-0",
+        "libinih1",
+        "libjansson4",
+        "libjpeg62-turbo",
+        "libkmod2",
+        "liblzma5",
+        "liblzo2-2",
+        "libmd0",
+        "libmount1",
+        "libmpfr6",
+        "libncursesw6",
+        "libndctl6",
+        "libnettle8t64",
+        "libnl-3-200",
+        "libnl-route-3-200",
+        "libnspr4",
+        "libnss3",
+        "libnuma1",
+        "libp11-kit0",
+        "libpam-modules",
+        "libpam-modules-bin",
+        "libpam0g",
+        "libpcre2-8-0",
+        "libpcsclite1",
+        "libperl5.40",
+        "libpixman-1-0",
+        "libpmem1",
+        "libpng16-16t64",
+        "librdmacm1t64",
+        "libreadline8t64",
+        "libreiserfscore0t64",
+        "libsasl2-2",
+        "libsasl2-modules-db",
+        "libseccomp2",
+        "libselinux1",
+        "libsemanage-common",
+        "libsemanage2",
+        "libsepol2",
+        "libsframe1",
+        "libsigsegv2",
+        "libslirp0",
+        "libsqlite3-0",
+        "libss2",
+        "libssl3t64",
+        "libstdc++6",
+        "libsystemd0",
+        "libtasn1-6",
+        "libtinfo6",
+        "libudev1",
+        "libunistring5",
+        "liburcu8t64",
+        "liburing2",
+        "libusb-1.0-0",
+        "libusbredirparser1t64",
+        "libuuid1",
+        "libvdeplug2t64",
+        "libzstd-dev",
+        "libzstd1",
+        "linux-libc-dev",
+        "login.defs",
+        "logsave",
+        "m4",
+        "make-guile",
+        "openssl-provider-legacy",
+        "pahole",
+        "passwd",
+        "patch",
+        "patchelf",
+        "perl",
+        "perl-base",
+        "perl-modules-5.40",
+        "qemu-system-common",
+        "qemu-system-data",
+        "qemu-system-x86",
+        "qemu-utils",
+        "readline-common",
+        "rpcsvc-proto",
+        "seabios",
+        "sed",
+        "tar",
+        "xfsprogs",
+        "xz-utils",
+        "zlib1g",
+        "zlib1g-dev",
+    ],
+    include_transitive = False,
+    suites = ["trixie", "trixie-updates", "trixie-security"],
+)
+
+trixie.install(
+    dependency_set = "trixie_guest",
+    packages = [
+        "btrfs-progs",
+        "busybox-static",
+        "dmsetup",
+        "e2fsprogs",
+        "gcc-14-base",
+        "libblkid1",
+        "libbsd0",
+        "libc6",
+        "libcap2",
+        "libcom-err2",
+        "libdevmapper1.02.1",
+        "libedit2",
+        "libext2fs2t64",
+        "libgcc-s1",
+        "libicu76",
+        "libinih1",
+        "liblzma5",
+        "liblzo2-2",
+        "libmd0",
+        "libpcre2-8-0",
+        "libreiserfscore0t64",
+        "libselinux1",
+        "libss2",
+        "libstdc++6",
+        "libtinfo6",
+        "libudev1",
+        "libunwind8",
+        "liburcu8t64",
+        "libuuid1",
+        "libzstd1",
+        "logsave",
+        "strace",
+        "xfsprogs",
+        "zlib1g",
+    ],
+    include_transitive = False,
+    suites = ["trixie", "trixie-updates", "trixie-security"],
+)
+
+trixie.install(
+    dependency_set = "trixie_xfstests",
+    packages = [
+        "acct",
+        "acl",
+        "adduser",
+        "attr",
+        "base-files",
+        "base-passwd",
+        "bash",
+        "bc",
+        "bsdextrautils",
+        "btrfs-progs",
+        "coreutils",
+        "dbench",
+        "debconf",
+        "debianutils",
+        "diffutils",
+        "dmsetup",
+        "dpkg",
+        "duperemove",
+        "e2fsprogs",
+        "file",
+        "findutils",
+        "fio",
+        "fsverity",
+        "gawk",
+        "gcc-14-base",
+        "grep",
+        "init-system-helpers",
+        "libacl1",
+        "libaio1t64",
+        "libatomic1",
+        "libattr1",
+        "libaudit-common",
+        "libaudit1",
+        "libblkid1",
+        "libboost-iostreams1.83.0",
+        "libboost-thread1.83.0",
+        "libbsd0",
+        "libbz2-1.0",
+        "libc-bin",
+        "libc6",
+        "libcap-ng0",
+        "libcap2",
+        "libcap2-bin",
+        "libcom-err2",
+        "libcrypt1",
+        "libcryptsetup12",
+        "libdaxctl1",
+        "libdb5.3t64",
+        "libdbus-1-3",
+        "libdebconfclient0",
+        "libdevmapper1.02.1",
+        "libedit2",
+        "libexpat1",
+        "libext2fs2t64",
+        "libffi8",
+        "libfmt10",
+        "libfsverity0",
+        "libgcc-s1",
+        "libgdbm-compat4t64",
+        "libgdbm6t64",
+        "libgfapi0",
+        "libgfrpc0",
+        "libgfxdr0",
+        "libglib2.0-0t64",
+        "libglusterfs0",
+        "libgmp10",
+        "libgnutls30t64",
+        "libgssapi-krb5-2",
+        "libhogweed6t64",
+        "libibverbs1",
+        "libicu76",
+        "libidn2-0",
+        "libinih1",
+        "libjson-c5",
+        "libk5crypto3",
+        "libkeyutils1",
+        "libkmod2",
+        "libkrb5-3",
+        "libkrb5support0",
+        "liblastlog2-2",
+        "libldap2",
+        "liblzma5",
+        "liblzo2-2",
+        "libmagic-mgc",
+        "libmagic1t64",
+        "libmd0",
+        "libmount1",
+        "libmpfr6",
+        "libnbd0",
+        "libncursesw6",
+        "libndctl6",
+        "libnettle8t64",
+        "libnfs14",
+        "libnl-3-200",
+        "libnl-genl-3-200",
+        "libnl-route-3-200",
+        "libnuma1",
+        "libp11-kit0",
+        "libpam-modules",
+        "libpam-modules-bin",
+        "libpam-runtime",
+        "libpam0g",
+        "libpcre2-8-0",
+        "libperl5.40",
+        "libpmem1",
+        "libpopt0",
+        "libproc2-0",
+        "librados2",
+        "librbd1",
+        "librdmacm1t64",
+        "libreadline8t64",
+        "libreiserfscore0t64",
+        "libsasl2-2",
+        "libsasl2-modules-db",
+        "libselinux1",
+        "libsemanage-common",
+        "libsemanage2",
+        "libsepol2",
+        "libsigsegv2",
+        "libsmartcols1",
+        "libsqlite3-0",
+        "libss2",
+        "libssl3t64",
+        "libstdc++6",
+        "libsystemd0",
+        "libtasn1-6",
+        "libtinfo6",
+        "libtirpc-common",
+        "libtirpc3t64",
+        "libudev1",
+        "libunistring5",
+        "liburcu8t64",
+        "libuuid1",
+        "libwrap0",
+        "libxml2",
+        "libzstd1",
+        "login.defs",
+        "logsave",
+        "mawk",
+        "media-types",
+        "mount",
+        "netbase",
+        "numactl",
+        "openssl-provider-legacy",
+        "passwd",
+        "perl",
+        "perl-base",
+        "perl-modules-5.40",
+        "procps",
+        "psmisc",
+        "quota",
+        "readline-common",
+        "sed",
+        "tar",
+        "tzdata",
+        "util-linux",
+        "uuid-runtime",
+        "xfsprogs",
+        "xz-utils",
+        "zlib1g",
+    ],
+    include_transitive = False,
+    suites = ["trixie", "trixie-updates", "trixie-security"],
+)
+
+trixie.install(
+    dependency_set = "trixie_python",
+    packages = [
+        "gcc-14-base",
+        "libbz2-1.0",
+        "libc6",
+        "libdb5.3t64",
+        "libexpat1",
+        "libffi8",
+        "libgcc-s1",
+        "liblzma5",
+        "libncursesw6",
+        "libpython3.13-minimal",
+        "libpython3.13-stdlib",
+        "libreadline8t64",
+        "libsqlite3-0",
+        "libssl3t64",
+        "libtinfo6",
+        "libuuid1",
+        "libzstd1",
+        "openssl-provider-legacy",
+        "python3.13-minimal",
+        "readline-common",
+        "zlib1g",
+    ],
+    include_transitive = False,
+    suites = ["trixie", "trixie-updates", "trixie-security"],
+)
+
+# The libraries and headers that compile and link two xfstests programs
+# (src/t_immutable, src/dbtest) statically: nothing of this set is in a guest
+# image (third_party/xfstests/README.md).
+trixie.install(
+    dependency_set = "trixie_xfstests_build",
+    packages = [
+        "libacl1-dev",
+        "libattr1-dev",
+        "libgdbm-compat-dev",
+        "libgdbm-dev",
+        "uuid-dev",
+    ],
+    include_transitive = False,
+    suites = ["trixie", "trixie-updates", "trixie-security"],
+)
+
+use_repo(
+    trixie,
+    debian_resolved = "debian",
+    trixie_guest_resolved = "trixie_guest",
+    trixie_host_resolved = "trixie_host",
+    trixie_python_resolved = "trixie_python",
+    trixie_xfstests_build_resolved = "trixie_xfstests_build",
+    trixie_xfstests_resolved = "trixie_xfstests",
+)
+
+bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains")
+
+use_repo(bazel_lib_toolchains, "zstd_toolchains")
+
+pinned = use_extension("//third_party/debian:pinned.bzl", "pinned")
+
+use_repo(pinned, "debian", "trixie_guest", "trixie_host", "trixie_python", "trixie_xfstests", "trixie_xfstests_build")
+
+http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
+
+# SibylFS (step 12.18b): the 2015 executable POSIX file-system specification
+# (github.com/sibylfs), used as a differential second oracle by
+# test/qemu/guest/sibylfs.h. The prebuilt x86_64 checker and trace runner
+# (release 2015-10-05 of sibylfs_binaries) and the generated test suite
+# (sibylfs_test_suite at 14f8150), both pinned by hash and fetched by Bazel,
+# not vendored: neither repository has a licence file (the source is ISC).
+# See third_party/sibylfs/README.md.
+http_archive(
+    name = "sibylfs_checker",
+    build_file = "//third_party/sibylfs:BUILD.checker",
+    sha256 = "080c5bced08bbb34dedde43cdbd4f8fd3e1c5d678c60dff7067cc6f189208879",
+    strip_prefix = "sibylfs",
+    url = "https://github.com/sibylfs/sibylfs_binaries/releases/download/2015-10-05/sibylfs_linux_amd64.tar.gz",
+)
+
+http_file(
+    name = "sibylfs_test_suite",
+    downloaded_file_path = "sibylfs_test_suite.tar.gz",
+    sha256 = "39205e0803f7773f9e86751b7e030cdfe24fcf23a29be098b735645b2400813d",
+    urls = ["https://github.com/sibylfs/sibylfs_test_suite/archive/14f81504ca2d497e8b945133cd6fe0159e163079.tar.gz"],
+)
+
+# liburing: see third_party/liburing/README.md, which says why it is no
+# bazel_dep. The BUILD file is the Bazel Central Registry's.
+http_archive(
+    name = "liburing",
+    integrity = "sha256-X4CWQQiYHGrZecc18LSHfV9JkUwqBi+OiCgvJr9h3gw=",
+    patch_args = ["-p1"],
+    patches = ["//third_party/liburing:0001-absolute-cc-for-configure.patch"],
+    remote_file_integrity = {"BUILD.bazel": "sha256-kGSANWQ6XWFmBYDIe8xKPvnn4NplBczFVSDJDUgd/jM="},
+    remote_file_urls = {"BUILD.bazel": ["https://bcr.bazel.build/modules/liburing/2.14/overlay/BUILD.bazel"]},
+    strip_prefix = "liburing-liburing-2.14",
+    url = "https://github.com/axboe/liburing/archive/refs/tags/liburing-2.14.tar.gz",
+)
+
+# The kernel.org release the 6.18 User-Mode Linux kernel is built from
+# (third_party/linux/README.md, "User-Mode Linux"). 6.18 is the current
+# long-term series. One file, so a remote build uploads one blob and not the
+# extracted tree.
+http_file(
+    name = "linux_6_18_tarball",
+    downloaded_file_path = "linux-6.18.68.tar.xz",
+    sha256 = "9d7f704852de64d324b3583de3c639762895dfb4a00ef788a7109ac6591e340b",
+    urls = ["https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.68.tar.xz"],
+)
+
+# The kernel.org release the 6.12 QEMU guest kernel is built from
+# (third_party/linux/README.md, "QEMU guest kernels"): the latest point
+# release of 6.12, a long-term series and the one Debian trixie ships, so a
+# test on it runs on a kernel as old as the oldest one dcfs supports to be
+# tested. The sha256 is the one of kernel.org's sha256sums.asc.
+http_file(
+    name = "linux_6_12_tarball",
+    downloaded_file_path = "linux-6.12.122.tar.xz",
+    sha256 = "9996dbb27157f37ead16b49d64fef540a5a49e87165aeb129dd088d1dfc18f3a",
+    urls = ["https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.122.tar.xz"],
+)
+
+# The kernel.org release the newest QEMU guest kernel is built from
+# (third_party/linux/README.md, "Moving the latest kernel"): the newest stable
+# release of kernel.org's releases.json, never a release candidate. Its
+# sha256 is the one of the v7.x directory's sha256sums.asc, and matches the
+# downloaded tarball (2026-12-16).
+http_file(
+    name = "linux_latest_tarball",
+    downloaded_file_path = "linux-7.3.9.tar.xz",
+    sha256 = "0b4e36affa68dcfe85fee4575e1760060fbf5d47b1794d63f9509c1a5dcc34ae",
+    urls = ["https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz"],
+)
