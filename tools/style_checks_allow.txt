@@ -636,3 +636,13 @@ test/qemu/pressure_probe.cc|RunSysrqMode|absent_value_default|4
 test/qemu/pressure_probe_test.cc|TEST_F|absent_value_default|1
 test/qemu/uml_console.cc|ReadUmlProgress|absent_value_default|1
 test/qemu/uml_runner.cc|main|absent_value_default|3
+test/qemu/guest/guest_test.cc|Reply|pointer_without_nullability|1
+test/qemu/guest/guest_test.cc|TEST|status_without_builder|1
+third_party/debian/tree_links_test.cc|<file scope>|raw_syscall|1
+third_party/debian/tree_links_test.cc|Directory|raw_syscall|1
+third_party/debian/tree_links_test.cc|Exists|raw_syscall|2
+third_party/debian/tree_links_test.cc|Link|raw_syscall|2
+third_party/debian/tree_links_test.cc|TEST_F|raw_syscall|2
+third_party/debian/tree_links_test.cc|Target|raw_syscall|1
+test/qemu/guest/guest_test.cc|StatTopmostRootAsksTheServer|failure_dropped|3
+test/qemu/host_sh_launcher_test.cc|TEST|failure_dropped|4
