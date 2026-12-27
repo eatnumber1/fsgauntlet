@@ -139,39 +139,25 @@ check_fragments "$$work/build/.config" __FRAGMENTS__
 """
 
 # What LLVM's binaries load besides the host's glibc (their RUNPATH is
-# $ORIGIN/../lib; third_party/llvm/README.md, "What @dcfs_llvm is"), declared
-# so that an executor loads these and not its own (uml_toolenv_test checks
-# it with LD_DEBUG=libs). A hand list, the third copy of lib/*.so* (also
-# tools/BUILD.bazel's clang_tidy_inventory_test; libicui18n is listed and
-# nothing needs it): it becomes the filegroup that the dcfs_llvm repository
-# emits once third_party/llvm/llvm.bzl does.
+# $ORIGIN/../lib), declared so that an executor loads these and not its own
+# (uml_toolenv_test checks it with LD_DEBUG=libs).
 _LLVM_LIBS = [
     "@llvm_release//:lib/%s" % name
     for name in [
         "libgcc_s.so.1",
-        "libicudata.so.72",
-        "libicudata.so.72.1",
-        "libicui18n.so.72",
-        "libicui18n.so.72.1",
-        "libicuuc.so.72",
-        "libicuuc.so.72.1",
-        "liblzma.so.5",
-        "liblzma.so.5.4.1",
         "libstdc++.so.6",
         "libstdc++.so.6.0.30",
-        "libxml2.so.2",
-        "libxml2.so.2.9.14",
         "libz.so.1",
         "libz.so.1.2.13",
     ]
 ]
 
-# What the build runs of LLVM: the compiler (a link to clang-22; clang.cfg
+# What the build runs of LLVM: the compiler (a link to clang-23; clang.cfg
 # beside it names the sysroot and the lld linker), which links the kernel's
 # own host programs; the kernel itself is linked by GNU ld.
 _LLVM_TOOLS = [
     "@llvm_release//:bin/%s" % name
-    for name in ["clang", "clang-22", "ld.lld", "lld"]
+    for name in ["clang", "clang-23", "ld.lld", "lld"]
 ]
 
 # What the compiler reads: its configuration, the glibc sysroot, its own
