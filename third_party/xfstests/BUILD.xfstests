@@ -16,7 +16,7 @@
 #   - libattr: not needed (fsstress's xattr operations use <sys/xattr.h>).
 
 load("@fsgauntlet//third_party/xfstests:helpers.bzl", "XFSTESTS_AIO_DIO_REGRESS", "XFSTESTS_HELPERS")
-load("@fsgauntlet//test/qemu:guest_helper.bzl", "guest_helper_binary")
+load("@bedrock//test/qemu:guest_helper.bzl", "guest_helper_binary")
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
 genrule(

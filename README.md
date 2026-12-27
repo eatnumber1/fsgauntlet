@@ -7,13 +7,22 @@ tests, and the xfstests, pjdfstest, SibylFS, LTP, Connectathon and pynfs suites.
 tests, and all of the suites. A guest is a QEMU machine or User-Mode Linux, with
 Linux 6.12, 6.18 or 7.3, and ext4, XFS and btrfs disks.
 
-It is being split off from [dircachefs](https://github.com/eatnumber1/dircachefs).
-The reference,
-[test/qemu/README.md](https://github.com/eatnumber1/dircachefs/blob/main/test/qemu/README.md),
-is still there. The files keep the namespace `dcfs` and, but for two, the paths they
-have there, so that dircachefs can change over without an edit of each `#include`. The
-two are `error_lines` and `status_wire`: they are in `dcfs/testonly` there and in
-`test/qemu/guest` here.
+The guests themselves come from [bedrock](https://github.com/eatnumber1/bedrock),
+which runs any program in one: the kernels, QEMU, the Debian packages and the test
+rules are there. This repository adds what tests a file system:
+
+| | |
+|---|---|
+| [`test/qemu/guest_filesystem.bzl`](test/qemu/guest_filesystem.bzl) | describes a file system to the tests: the name and the builds of its daemon |
+| [`test/qemu/qemu_cc_test.bzl`](test/qemu/qemu_cc_test.bzl) | bedrock's `qemu_cc_test`, which puts that daemon in the guest too |
+| [`test/qemu/guest/daemon_mount.h`](test/qemu/guest/daemon_mount.h) | starts, stops and crashes a daemon in a test |
+| `test/qemu/guest`, `third_party` | the suites |
+
+A project that uses it writes the `git_override`s of `MODULE.bazel` too: Bazel reads
+only those of the root module.
+
+It is being split off from [dircachefs](https://github.com/eatnumber1/dircachefs), and
+the files still have the namespace `dcfs`.
 
 ## Building
 

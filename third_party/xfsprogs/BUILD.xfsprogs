@@ -64,7 +64,6 @@ cc_library(
         "@fsgauntlet//dcfs:__pkg__",
         "@fsgauntlet//test/qemu:__pkg__",
         "@fsgauntlet//third_party/xfstests:__pkg__",
-        "@fsgauntlet//tools/licence_use:__pkg__",
     ],
 )
 

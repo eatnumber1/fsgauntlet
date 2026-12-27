@@ -63,10 +63,10 @@ _DEV_LIBS = [
 genrule(
     name = "dev_files",
     testonly = 1,
-    srcs = ["//third_party/debian:trixie_xfstests_build_tree"],
+    srcs = ["@bedrock//third_party/debian:trixie_xfstests_build_tree"],
     outs = ["dev/include/" + h for h in _DEV_INCLUDES] +
            ["dev/lib/" + l for l in _DEV_LIBS],
-    cmd = "T=$(location //third_party/debian:trixie_xfstests_build_tree); " +
+    cmd = "T=$(location @bedrock//third_party/debian:trixie_xfstests_build_tree); " +
           "".join(["mkdir -p $(@D)/dev/include/%s && cp $$T/usr/include/%s $(@D)/dev/include/%s; " % (
               h.rpartition("/")[0] or ".", h, h) for h in _DEV_INCLUDES]) +
           "mkdir -p $(@D)/dev/lib; " +
