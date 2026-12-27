@@ -1,0 +1,248 @@
+# What each guest test needs of the machine it runs on. An environment (KVM,
+# User-Mode Linux, an emulator) declares what it provides, and a test runs
+# where its needs are provided: "this test cannot run on UML" is derived from
+# a need that UML lacks, and is not recorded here. A guest test with no row
+# needs nothing special.
+#
+# Format: //label | need | evidence, one row for each need of a test; a test
+# may have several. The label is a guest test as //tools:test_graph spells it
+# (a test that runs scripts/run-qemu.sh with a modules bundle; a guest that has
+# no QEMU target, a time_travel test, is its `<name>_uml` target's label, the
+# one qemu_test passes the runner as --label). The evidence
+# says what in the test shows the need. Rows are sorted as lines and have no
+# duplicate (label, need).
+#
+# Checked by //tools:test_needs_test, which reads the same test graph as
+# //tools:no_remote_exec_accel_test and fails on:
+#   - a row for a label that is not a guest test (a stale row), or an unknown
+#     need;
+#   - a need that the sources or the arguments of the test show and no row
+#     declares: kvm (an own source reads the accelerator, as the accelerator
+#     check defines it), kprobes (an own source opens a kprobe, names /sys/kernel/tracing or calls bpf(2), or the BPF cost
+#     attribution is in the test's initramfs), module_<name> for each module of the modules
+#     bundle beyond the baseline, scsi (virtio_scsi in the bundle), nfs_server
+#     (nfsd in the bundle), virtio_devices (--flight-check), killable_machine
+#     (--power-cut), systemd_image (--systemd-image);
+#   - a row of kprobes, module_*, scsi, nfs_server,
+#     virtio_devices, killable_machine or systemd_image that nothing in the
+#     test shows (they are derived both ways);
+#   - a guest test with no modules bundle (a guest test is an sh_test that
+#     runs run-qemu.sh with --modules, or a formal/trace.bzl
+#     _tla_trace_test, which takes its bundle from its `modules` attribute);
+#   - a test with two or more CPUs without exactly one of an smp and a
+#     cpus_faster row, or either of those on a test with fewer;
+#   - a test that names two kernels among its inputs (the //test/env:kernel*
+#     of test/env/kernel.bzl; a test that names none runs on the first, the
+#     default), a row of a need that the kernel it runs on does not provide
+#     while another kernel does, or a test on a kernel that provides a need
+#     the default does not, with no row of that need;
+#   - a test of a kernel facts family (a target name starting kernel_facts_,
+#     that runs on the default kernel, not a UML guest and not a variant,
+#     which runs on another)
+#     that can run on a series kernel (one that provides nothing the default
+#     does not, and every need of the test's rows that the default provides)
+#     with no variant LABEL_SUFFIX that names that kernel among its inputs and
+#     no other, and has the rows of the test, SUFFIX being what follows
+#     //test/env:kernel in the kernel's label;
+#   - a row of a time_travel test's `_uml` label for a need that
+#     uml_provides.txt lacks (uml_runner refuses it), or real_time.
+#
+# The needs:
+#   smp               two or more CPUs with real parallelism (hand-listed).
+#   kvm               reads the accelerator.
+#   kprobes           BPF kprobes (the flight probe, the cost attribution), and
+#                     tracefs (/sys/kernel/tracing), which the options of this
+#                     need register.
+#   virtio_devices    a QEMU-specific device beyond the virtio-blk disks every
+#                     guest test has (the virtio-serial flight channel).
+#   scsi              a virtio-scsi controller and its disks.
+#   module_<name>     a kernel module beyond the baseline every test loads
+#                     (ext4, fuse, virtio_blk), one row for each module of
+#                     the test's bundle: module_btrfs, module_xfs,
+#                     module_dm_delay, module_dm_flakey, module_dm_log_writes,
+#                     module_dm_snapshot, module_loop, module_overlay,
+#                     module_lockd, module_nfsd, module_nfsv3, module_nfsv4,
+#                     module_sd_mod, module_virtio_scsi.
+#   nfs_server        the guest runs an NFS server (nfsd).
+#   no_nfs_client     the kernel has no NFS client, so its trace events do not
+#                     exist (qemu_cc_test's `kernel` is //test/env:kernel_no_nfs,
+#                     the only one that provides it; no other need of the NFS
+#                     client or server is provided there).
+#   unicode           the kernel has UTF-8 tables (CONFIG_UNICODE): the casefold
+#                     feature of ext4 and chattr +F.
+#   fscrypt           per-file encryption (CONFIG_FS_ENCRYPTION). No test
+#                     uses it yet.
+#   ext4_acl          POSIX ACLs on ext4 (CONFIG_EXT4_FS_POSIX_ACL): the test
+#                     sets system.posix_acl_access on a file of an ext4 disk.
+#                     xfs and btrfs have theirs in their module_ needs.
+#   ext4_security     security.* xattrs on ext4 (CONFIG_EXT4_FS_SECURITY): the
+#                     test sets security.capability on a file of an ext4 disk.
+#   fail_alloc        failslab (CONFIG_FAILSLAB, FAULT_INJECTION_DEBUG_FS): the
+#                     test makes the kernel's atomic allocations fail through
+#                     /sys/kernel/debug/failslab.
+#   shrinker_debug    CONFIG_SHRINKER_DEBUG: the test asks every shrinker but nfsd's
+#                     to scan through /sys/kernel/debug/shrinker.
+#   fuse_passthrough  FUSE passthrough (CONFIG_FUSE_PASSTHROUGH): the verdict
+#                     counts the daemon's READ or WRITE requests and fails
+#                     without it. dcfs itself falls back to its own reads and
+#                     writes, so this is not in the baseline.
+#   cachestat         cachestat(2) (CONFIG_CACHESTAT_SYSCALL): the test asks
+#                     which pages of a file are cached or dirty.
+#   proc_children     /proc/PID/task/TID/children (CONFIG_PROC_CHILDREN): the
+#                     test lists a task's children through it.
+#   quota             disk quotas (CONFIG_QUOTA and the per-filesystem options).
+#   compaction        memory compaction (CONFIG_COMPACTION): xfstests' generic/750
+#                     triggers it through /proc/sys/vm/compact_memory.
+#   cross_memory_attach
+#                     process_vm_readv(2) (CONFIG_CROSS_MEMORY_ATTACH): the test
+#                     calls it, or dcfs does for a FS_IOC_SHUTDOWN (row F1442).
+#   ia32_emulation    the system calls of i386 programs (CONFIG_IA32_EMULATION):
+#                     the test makes one with `int $0x80`. UML cannot
+#                     provide it: the option is arch/x86's.
+#   thp               transparent huge pages (CONFIG_TRANSPARENT_HUGEPAGE) and
+#                     the huge page size in /proc/meminfo (CONFIG_HUGETLBFS):
+#                     xfstests' generic/759 and generic/760 are "not run"
+#                     without /sys/kernel/mm/transparent_hugepage/enabled
+#                     (_require_thp) and fail without the Hugepagesize: line.
+#                     UML cannot provide it: arch/um does not select
+#                     HAVE_ARCH_TRANSPARENT_HUGEPAGE or ARCH_SUPPORTS_HUGETLBFS.
+#   aio               POSIX AIO (CONFIG_AIO): the xfstests guests (fsstress,
+#                     fsx, the aio-dio programs and src/feature -A) and the
+#                     stress tests (every fsstress worker calls io_setup).
+#   rseq              restartable sequences (CONFIG_RSEQ), which an architecture
+#                     must support (UML does not). No test uses it yet.
+#   virtio_disk_names the test names a disk by the kernel's name for it in sysfs
+#                     (/sys/block/vdb, /sys/fs/ext4/vdc, a name taken from a
+#                     device path), which is vdX under virtio-blk and ubdX
+#                     under UML. Naming /dev/vdb to mount or format a disk
+#                     is not one: the runner names its disks.
+#                     Known limits of the derivation, with no instance today:
+#                     a name a C++ test builds at run time is missed, and a
+#                     line that holds both /sys/fs/ and /dev/vd is taken for
+#                     a sysfs name.
+#   io_counters       the test reads the disk's sectors-read counter or the
+#                     cost cgroup's io.stat for a verdict.
+#   second_cpu        a second CPU must exist, though nothing needs it to run in
+#                     parallel (so it is not smp, and no local execution
+#                     follows): the xfstests guest that runs generic/650,
+#                     which hot-plugs CPU 1, or a test that writes a CPU's
+#                     online file. Derived both ways from the shard
+#                     selection of the lists and the command line, and from
+#                     the sources. UML cannot provide it.
+#   fuse_io_uring     FUSE over io_uring (CONFIG_FUSE_IO_URING, Linux 6.14 or
+#                     later), which is not io_uring itself.
+#   real_time         wall-clock time passes at the true rate: the verdict
+#                     breaks under time travel (hand-listed, see the
+#                     evidence).
+#   stable_timing     durations are meaningful: an unloaded machine with
+#                     real CPUs (benchmark numbers). A test that needs this
+#                     and real_time has two rows.
+#   kernel_min_6_18   a kernel-version fact: needs Linux 6.18 or later.
+#   drop_caches_evicts_btrfs_metadata
+#                     a kernel fact, no option: echo 3 > /proc/sys/vm/drop_caches
+#                     evicts btrfs's metadata (Linux 6.16 or later,
+#                     3649833a58b6), so a metadata read after it reaches the
+#                     disk and counts in io.stat. Hand-listed, pinned by
+#                     kernel_facts_btrfs_drop_caches_test.
+#   killable_machine  the runner can kill the machine process at a chosen
+#                     point (--power-cut); KVM, QEMU or UML can provide it.
+#   systemd_image     boots a systemd cloud image twice (--systemd-image).
+#
+# cpus_faster is not a need. It marks a test that has cpus >= 2, needs no
+# real parallelism (so it may run anywhere) and keeps two CPUs because it is
+# materially faster, or behaves differently, with one. The evidence is the
+# measurement: times at 1 CPU against 2 and the limit it hit. Two cases are
+# not measurements: "goes to 1 CPU: no gain measured" marks a test whose cpus
+# Product is lowering (the row stays until that change lands), and "not
+# measured" marks the manual xfstests targets, which run the runner of the
+# measured xfstests_{1..23}_test_* shards.
+#
+# smp is listed for the four tests whose subject is per-CPU state, for the
+# stress tests (fsstress workers run in parallel in the kernel, and the
+# kernel-side races they provoke are part of the test) and for the
+# benchmarks whose numbers change with one CPU (the client and the daemon
+# overlap on two).
+#
+# The check also reads the manual guest tests (tests tagged manual are in no
+# wildcard's suite): //test/qemu:every_manual_test lists them by name, and
+# //tools:test_graph has that suite among its roots.
+#
+# Not rows, by decision: virtio-blk disks (every guest test has them; the
+# replacement is a generic block device and the tests name no virtio
+# detail), the filesystem modules of the baseline, and sleeps that wait for
+# time to pass (tools/repo_shape_sleeps.txt: a verdict that holds however
+# long the wait takes is not real_time).
+# Guarded by the weakens check (tools/weakens_lists.cc), not this one.
+# shrink-only: no
+//examples/loopback:cthon04_test_nfs3 | module_lockd | the modules bundle has lockd
+//examples/loopback:cthon04_test_nfs3 | module_nfsd | the modules bundle has nfsd
+//examples/loopback:cthon04_test_nfs3 | module_nfsv3 | the modules bundle has nfsv3
+//examples/loopback:cthon04_test_nfs3 | nfs_server | the modules bundle has nfsd
+//examples/loopback:cthon04_test_nfs4 | module_nfsd | the modules bundle has nfsd
+//examples/loopback:cthon04_test_nfs4 | module_nfsv4 | the modules bundle has nfsv4
+//examples/loopback:cthon04_test_nfs4 | nfs_server | the modules bundle has nfsd
+//examples/loopback:pynfs_0_test_uml | module_nfsd | the modules bundle has nfsd
+//examples/loopback:pynfs_0_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//examples/loopback:pynfs_0_test_uml | nfs_server | the modules bundle has nfsd
+//examples/loopback:pynfs_1_test_uml | module_nfsd | the modules bundle has nfsd
+//examples/loopback:pynfs_1_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//examples/loopback:pynfs_1_test_uml | nfs_server | the modules bundle has nfsd
+//examples/loopback:pynfs_2_test_uml | module_nfsd | the modules bundle has nfsd
+//examples/loopback:pynfs_2_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//examples/loopback:pynfs_2_test_uml | nfs_server | the modules bundle has nfsd
+//examples/loopback:pynfs_3_test_uml | module_nfsd | the modules bundle has nfsd
+//examples/loopback:pynfs_3_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//examples/loopback:pynfs_3_test_uml | nfs_server | the modules bundle has nfsd
+//test/qemu:cpus_test | second_cpu | the test is that the guest reports 2 online CPUs
+//test/qemu:cthon04_failure_test | module_nfsd | the modules bundle has nfsd
+//test/qemu:cthon04_failure_test | module_nfsv4 | the modules bundle has nfsv4
+//test/qemu:cthon04_failure_test | nfs_server | the modules bundle has nfsd
+//test/qemu:cthon04_failure_test | proc_children | guest/cthon04_failure_test.cc reads /proc/self/task/TID/children to check that no child is left
+//test/qemu:disk_counters_test | io_counters | guest/disk_counters_test.cc reads /proc/diskstats, /sys/block/<disk>/stat and the cost cgroup's io.stat (CostCgroupReadRequests) for its verdict
+//test/qemu:drop_caches_reads_device_test | io_counters | guest/drop_caches_reads_device_test.cc compares the cost cgroup's io.stat read count (CostCgroupReadRequests) for its verdict
+//test/qemu:flight_channel_kill_test | virtio_devices | runner flag --flight-check (virtio-serial channel)
+//test/qemu:flight_channel_test | virtio_devices | runner flag --flight-check (virtio-serial channel)
+//test/qemu:flight_pages_test | kprobes | mounts tracefs: test/qemu/guest/tracefs.h reads /sys/kernel/tracing, which only a kernel with the options of kprobes has
+//test/qemu:flight_pages_test | second_cpu | pins a writer to each CPU (sched_setaffinity) and reads per_cpu/cpuN/trace_pipe_raw
+//test/qemu:flight_probe_test | kprobes | opens a kprobe: test/qemu/guest/flight_probe_test.cc reads a kprobe
+//test/qemu:flight_reader_test | kprobes | mounts tracefs: test/qemu/guest/tracefs.h reads /sys/kernel/tracing, which only a kernel with the options of kprobes has
+//test/qemu:flight_reader_test | second_cpu | pins a writer to each CPU (sched_setaffinity) and checks per-CPU frame counts
+//test/qemu:flight_recorder_failed_test | virtio_devices | runner flag --flight-check (virtio-serial channel)
+//test/qemu:flight_recorder_kill_test | virtio_devices | runner flag --flight-check (virtio-serial channel)
+//test/qemu:flight_recorder_test | kprobes | mounts tracefs: test/qemu/guest/tracefs.h reads /sys/kernel/tracing, which only a kernel with the options of kprobes has
+//test/qemu:flight_recorder_test | second_cpu | pins a writer to each CPU (sched_setaffinity) and reads each CPU's buffer
+//test/qemu:flight_recorder_test | virtio_devices | runner flag --flight-check (virtio-serial channel)
+//test/qemu:pynfs_0_test_uml | module_nfsd | the modules bundle has nfsd
+//test/qemu:pynfs_0_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//test/qemu:pynfs_0_test_uml | nfs_server | the modules bundle has nfsd
+//test/qemu:pynfs_1_test_uml | module_nfsd | the modules bundle has nfsd
+//test/qemu:pynfs_1_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//test/qemu:pynfs_1_test_uml | nfs_server | the modules bundle has nfsd
+//test/qemu:pynfs_2_test_uml | module_nfsd | the modules bundle has nfsd
+//test/qemu:pynfs_2_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//test/qemu:pynfs_2_test_uml | nfs_server | the modules bundle has nfsd
+//test/qemu:pynfs_3_test_uml | module_nfsd | the modules bundle has nfsd
+//test/qemu:pynfs_3_test_uml | module_nfsv4 | the modules bundle has nfsv4
+//test/qemu:pynfs_3_test_uml | nfs_server | the modules bundle has nfsd
+//test/qemu:scsi_disks_test | module_sd_mod | the modules bundle has sd_mod
+//test/qemu:scsi_disks_test | module_virtio_scsi | the modules bundle has virtio_scsi
+//test/qemu:scsi_disks_test | scsi | the modules bundle has virtio_scsi
+//test/qemu:time_travel_cross_disk_ruled_test_uml | io_counters | guest/time_travel_cross_disk_test.cc:68 reads a block device's stat file
+//test/qemu:time_travel_cross_disk_ruled_test_uml | virtio_disk_names | guest/time_travel_cross_disk_test.cc:68 names a disk by its kernel name in sysfs
+//test/qemu:time_travel_cross_disk_unruled_test_uml | io_counters | guest/time_travel_cross_disk_test.cc:68 reads a block device's stat file
+//test/qemu:time_travel_cross_disk_unruled_test_uml | virtio_disk_names | guest/time_travel_cross_disk_test.cc:68 names a disk by its kernel name in sysfs
+//test/qemu:time_travel_mounted_btrfs_test_uml | io_counters | guest/time_travel_mounted_test.cc:107 reads a block device's stat file
+//test/qemu:time_travel_mounted_btrfs_test_uml | module_btrfs | the modules bundle has btrfs
+//test/qemu:time_travel_mounted_btrfs_test_uml | virtio_disk_names | guest/time_travel_mounted_test.cc:107 names a disk by its kernel name in sysfs
+//test/qemu:time_travel_mounted_xfs_test_uml | io_counters | guest/time_travel_mounted_test.cc:107 reads a block device's stat file
+//test/qemu:time_travel_mounted_xfs_test_uml | module_xfs | the modules bundle has xfs
+//test/qemu:time_travel_mounted_xfs_test_uml | virtio_disk_names | guest/time_travel_mounted_test.cc:107 names a disk by its kernel name in sysfs
+//test/qemu:time_travel_random_test_uml | io_counters | guest/time_travel_random_test.cc:73 reads a block device's stat file
+//test/qemu:time_travel_random_test_uml | virtio_disk_names | guest/time_travel_random_test.cc:73 names a disk by its kernel name in sysfs
+//test/qemu:time_travel_schedule_read_first_test_uml | io_counters | guest/time_travel_schedule_test.cc:69 reads a block device's stat file
+//test/qemu:time_travel_schedule_read_first_test_uml | virtio_disk_names | guest/time_travel_schedule_test.cc:69 names a disk by its kernel name in sysfs
+//test/qemu:time_travel_schedule_write_first_test_uml | io_counters | guest/time_travel_schedule_test.cc:69 reads a block device's stat file
+//test/qemu:time_travel_schedule_write_first_test_uml | virtio_disk_names | guest/time_travel_schedule_test.cc:69 names a disk by its kernel name in sysfs
+//test/qemu:time_travel_unseeded_random_test_uml | io_counters | guest/time_travel_random_test.cc:73 reads a block device's stat file
+//test/qemu:time_travel_unseeded_random_test_uml | virtio_disk_names | guest/time_travel_random_test.cc:73 names a disk by its kernel name in sysfs
+//test/qemu:xfs_features_test | module_xfs | the modules bundle has xfs

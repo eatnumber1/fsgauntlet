@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# What we write for xfstests' ltp/: the stand-in for xfsprogs' <xfs/xfs.h>
+# (see the header's comment). The overlay BUILD.xfstests depends on it.
+cc_library(
+    name = "xfs_shim",
+    testonly = 1,
+    hdrs = [
+        "shim/xfs/xfs.h",
+        "shim/xfs/xqm.h",
+    ],
+    includes = ["shim"],
+    visibility = ["//visibility:public"],
+    # Every xfstests program depends on this target (BUILD.xfstests).
+    deps = [
+        "@xfsprogs//:xfs_fs_compat_header",
+        "@xfsprogs//:xfs_fs_header",
+    ] + select({
+        "@bedrock//tools/build_settings:asan_build": [":no_leak_check"],
+        "//conditions:default": [],
+    }),
+)
+
+# The helpers are not linked with the sanitizer's compile flag
+# (BUILD.xfstests, _NO_SAN) but --config=asan's --linkopt still links its
+# runtime, whose leak check at exit dies ("LeakSanitizer has encountered a
+# fatal error") in a helper that changed its uid, as runas and vfstest do
+# (generic/126 and 633 failed that way), however the test's `su` set the
+# environment. A leak in a test helper is not what the run looks for.
+cc_library(
+    name = "no_leak_check",
+    testonly = 1,
+    srcs = ["no_leak_check.c"],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Step 26.15: the standalone reproducer of the ext4 casefold tune oops (see
+# README.md). No dcfs in it; //test/qemu installs the files in the guest
+# under /kernel_bugs/ext4_casefold_tune/ (scripts/mkinitramfs.sh) for
+# //test/qemu:kernel_bug_ext4_casefold_tune_test.
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//test/qemu:stripped.bzl", "stripped")
+
+# A target of this package includes only headers of its direct deps
+# (layering_check): the feature is on for the package, so that it cannot slide
+# back while other packages wait.
+package(features = ["layering_check"])
+
+cc_binary(
+    name = "casefold_helper_with_debug",
+    testonly = True,
+    srcs = ["casefold_helper.c"],
+    features = select({
+        "@bedrock//tools/build_settings:asan_build": [],
+        "@bedrock//tools/build_settings:ubsan_build": [],
+        "@bedrock//tools/build_settings:msan_build": [],
+        "//conditions:default": ["fully_static_link"],
+    }),
+    linkstatic = True,
+    visibility = ["//visibility:private"],
+)
+
+# The guest's copy has no debug sections (test/qemu/stripped.bzl).
+stripped(
+    name = "casefold_helper_stripped",
+    src = ":casefold_helper_with_debug",
+    out = "casefold_helper",
+)
+
+filegroup(
+    name = "guest_files",
+    testonly = True,
+    srcs = [
+        "casefold_helper",
+        "reproduce.sh",
+    ],
+    visibility = ["//tools/kernel_bugs:__pkg__"],
+)
+
+# The reproducer itself, for //test/qemu:guest_syntax_test.
+exports_files(
+    ["reproduce.sh"],
+    visibility = ["//test/qemu:__pkg__"],
+)
