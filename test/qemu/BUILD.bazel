@@ -28,6 +28,7 @@ load(":refusals_test.bzl", "refusals_test_suite")
 load(":sibylfs_data.bzl", "SIBYLFS_DATA")
 load(":xfs_mkfs_options.bzl", "XFS_MKFS_OPTIONS")
 load("@bedrock//tools:style_checks.bzl", "style_findings_here")
+load(":xfstests_rootfs.bzl", "xfstests_rootfs")
 
 # What the images hold of the guest scripts: guest/init, the script every guest
 # sources and the kernel-bug reproducers. Not the tests' scripts: each test
@@ -5614,5 +5615,222 @@ guest_daemon_untransitioned_test(
         ["//test/qemu:guest_test_bin", "//test/qemu:guest_test_daemon"],
     ),
 ]]
+
+# The root file systems too big for the initramfs (xfstests_rootfs.bzl).
+cc_library(
+    name = "guest_rootfs",
+    testonly = 1,
+    srcs = ["guest_rootfs.cc"],
+    hdrs = ["guest_rootfs.h"],
+    target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
+    deps = [
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:files",
+        "//third_party/debian:rootfs_tree",
+        "//third_party/debian:tar_entries",
+        "@absl//absl/container:btree",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+cc_binary(
+    name = "mkguest_rootfs",
+    testonly = 1,
+    visibility = ["//visibility:public"],
+    srcs = ["mkguest_rootfs_main.cc"],
+    target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
+    deps = [
+        ":guest_rootfs",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "//third_party/debian:mkrootfs_lib",
+        "//third_party/debian:rootfs_tree",
+        "@absl//absl/base:nullability",
+        "@absl//absl/container:btree",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+cc_test(
+    name = "guest_rootfs_test",
+    size = "small",
+    timeout = "short",
+    srcs = ["guest_rootfs_test.cc"],
+    data = [
+        ":mkguest_rootfs",
+        "//test/env:busybox",
+    ],
+    env = {
+        "BUSYBOX": "$(rootpath //test/env:busybox)",
+        "MKGUEST_ROOTFS": "$(rootpath :mkguest_rootfs)",
+    },
+    target_compatible_with = HOST_ONLY_COMPATIBLE,
+    deps = [
+        ":guest_rootfs",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "//third_party/debian:rootfs_tree",
+        "//third_party/debian:tar_entries",
+        "//tools:script_test",
+        "@absl//absl/status",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# xfstests on any file system (guest/xfstests.h).
+cc_library(
+    name = "xfstests_lists_lib",
+    visibility = ["//visibility:public"],
+    testonly = True,
+    srcs = ["guest/xfstests_lists.cc"],
+    hdrs = ["guest/xfstests_lists.h"],
+    deps = [
+        "@bedrock//bedrock:status",
+        "@absl//absl/algorithm:container",
+        "@absl//absl/container:btree",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+        "@absl//absl/types:span",
+        "@re2",
+    ],
+)
+
+cc_library(
+    name = "xfstests",
+    visibility = ["//visibility:public"],
+    testonly = True,
+    srcs = ["guest/xfstests.cc"],
+    hdrs = ["guest/xfstests.h"],
+    deps = [
+        ":xfstests_lists_lib",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock/testonly:files",
+        "@absl//absl/algorithm:container",
+        "@absl//absl/functional:any_invocable",
+        "@absl//absl/functional:function_ref",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+cc_test(
+    name = "xfstests_lists_test",
+    size = "small",
+    timeout = "short",
+    srcs = ["guest/xfstests_lists_test.cc"],
+    target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
+    deps = [
+        ":xfstests_lists_lib",
+        "@absl//absl/status",
+        "@absl//absl/status:status_matchers",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Stands in for xfstests' check in the test below.
+cc_binary(
+    name = "fake_xfstests_check",
+    testonly = True,
+    srcs = ["guest/fake_xfstests_check_main.cc"],
+    deps = [
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:syscalls",
+        ":environment_of_this_process",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:files",
+        "@absl//absl/base:nullability",
+        "@absl//absl/container:btree",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+    ],
+)
+
+cc_test(
+    name = "xfstests_test",
+    size = "small",
+    timeout = "short",
+    srcs = ["guest/xfstests_test.cc"],
+    data = [":fake_xfstests_check"],
+    env = {"FAKE_CHECK": "$(rootpath :fake_xfstests_check)"},
+    target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
+    deps = [
+        "@bedrock//bedrock:syscalls",
+        ":environment",
+        ":test_environment_value",
+        ":xfstests",
+        ":xfstests_lists_lib",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock/testonly:files",
+        "@absl//absl/status",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# mem: README.md's "Guest memory" rule; the guest peaked at 67 MiB.
+qemu_cc_test(
+    name = "xfstests_image_test",
+    size = "small",
+    srcs = ["guest/xfstests_image_test.cc"],
+    disks = [
+        ("sda", "ext4", "64M"),
+        ("sdb", "ext4", "512M"),
+        ("sdc", "ext4", "512M"),
+    ],
+    mem = 256,
+    rootfs = ":xfstests_rootfs",
+    deps = [
+        ":guest",
+        ":rootfs_image",
+        "@bedrock//bedrock:backing_syscalls",
+        ":xfstests",
+        ":xfstests_lists_lib",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//bedrock/testonly:process",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@googletest//:gtest_main",
+    ],
+)
+
+xfstests_rootfs(
+    name = "xfstests_rootfs",
+    visibility = ["//visibility:public"],
+)
 
 style_findings_here()

@@ -221,6 +221,46 @@ pynfs_guest_tests(
     rootfs = ":rootfs_pynfs",
 )
 
+# The generic tests of xfstests, a guest for each shard.
+qemu_cc_test(
+    name = "xfstests_test",
+    size = "enormous",
+    srcs = ["xfstests_test.cc"],
+    data = [
+        "xfstests.excluded",
+        "xfstests.expected_failures",
+        "xfstests.not_run",
+    ],
+    dcfs = True,
+    disks = [("vdb", "ext4", "2G")],
+    fs = LOOPBACK,
+    mem = 1024,
+    modules = [
+        "loop",
+        "overlay",
+    ],
+    rootfs = "//test/qemu:xfstests_rootfs",
+    shard_count = 8,
+    # 17 minutes.
+    tags = ["manual"],
+    deps = [
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//bedrock/testonly:process",
+        "//test/qemu:guest",
+        "//test/qemu:rootfs_image",
+        "//test/qemu:xfstests",
+        "//test/qemu:xfstests_lists_lib",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # What //tools:approved_macros_test scans.
 filegroup(
     name = "all_cxx_sources",
