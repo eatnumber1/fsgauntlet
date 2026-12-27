@@ -212,6 +212,13 @@
 //test/qemu:flight_recorder_test | kprobes | mounts tracefs: test/qemu/guest/tracefs.h reads /sys/kernel/tracing, which only a kernel with the options of kprobes has
 //test/qemu:flight_recorder_test | second_cpu | pins a writer to each CPU (sched_setaffinity) and reads each CPU's buffer
 //test/qemu:flight_recorder_test | virtio_devices | runner flag --flight-check (virtio-serial channel)
+//test/qemu:kernel_facts_btrfs_drop_caches_test | io_counters | guest/kernel_facts_btrfs_drop_caches_test.cc:80 compares the cost cgroup's io.stat read count for a verdict
+//test/qemu:kernel_facts_btrfs_drop_caches_test | module_btrfs | the modules bundle has btrfs
+//test/qemu:kernel_facts_btrfs_drop_caches_test_6_12 | io_counters | guest/kernel_facts_btrfs_drop_caches_test.cc:80 compares the cost cgroup's io.stat read count for a verdict
+//test/qemu:kernel_facts_btrfs_drop_caches_test_6_12 | module_btrfs | the modules bundle has btrfs
+//test/qemu:kernel_facts_btrfs_drop_caches_test_latest | io_counters | guest/kernel_facts_btrfs_drop_caches_test.cc:80 compares the cost cgroup's io.stat read count for a verdict
+//test/qemu:kernel_facts_btrfs_drop_caches_test_latest | module_btrfs | the modules bundle has btrfs
+//test/qemu:kernel_facts_failslab_test | fail_alloc | guest/kernel_facts_failslab_test.cc makes failslab fail the kernel's atomic allocations through /sys/kernel/debug/failslab
 //test/qemu:pynfs_0_test_uml | module_nfsd | the modules bundle has nfsd
 //test/qemu:pynfs_0_test_uml | module_nfsv4 | the modules bundle has nfsv4
 //test/qemu:pynfs_0_test_uml | nfs_server | the modules bundle has nfsd
