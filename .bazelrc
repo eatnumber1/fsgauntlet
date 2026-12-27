@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 common --enable_bzlmod
 
+# A second address for a download whose own host is often out of reach. The
+# registry's integrity check covers either.
+common --downloader_config=tools/bazel_downloader.cfg
+
 # Never fall back to a host compiler: the toolchain is bedrock's pinned clang
 # (MODULE.bazel).
 build --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
