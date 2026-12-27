@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# A dependency's .bazelrc is not read: this is all that a module has to say.
+common --lockfile_mode=off
+build --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
+# No bazel-* links in the checkout.
+build --symlink_prefix=/
+test --test_output=errors
+
+# The namespace of its code, for the lint.
+build --@bedrock//tools/style_matchers:namespaces=other
+
+# Where it builds, and a second address for a download, are no part of the module
+# either.
+common --downloader_config=../../tools/bazel_downloader.cfg
+import %workspace%/../../buildbuddy.bazelrc
