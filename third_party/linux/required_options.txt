@@ -117,6 +117,8 @@ CONFIG_XFS_POSIX_ACL=y
 # fscrypt (Phase 16 likewise rejects encrypted directories).
 CONFIG_UNICODE=y
 CONFIG_FS_ENCRYPTION=y
+# fs-verity, of ext4 and btrfs (examples/no_daemon).
+CONFIG_FS_VERITY=y
 # Phase 18 (EDQUOT): disk quotas on the backing filesystems above.
 CONFIG_QUOTA=y
 CONFIG_QFMT_V2=y
@@ -250,7 +252,7 @@ CONFIG_XFS_QUOTA=y
 # phase does, e.g. when enumerating the Phase 17 xfstests subset's needs):
 # CHECKPOINT_RESTORE and PROC_CHILDREN (CRIU), CACHESTAT_SYSCALL, SYSFS_SYSCALL, SGETMASK_SYSCALL,
 # MAGIC_SYSRQ, FANOTIFY/DNOTIFY (a handful of xfstests only), XFS_RT,
-# FS_VERITY (dcfs does not serve verity), DM_SNAPSHOT/DM_THIN_PROVISIONING
+# DM_SNAPSHOT/DM_THIN_PROVISIONING
 # (xfstests' dm-thin tests are not in the planned subset), COREDUMP,
 # BINFMT_MISC, PRINTK_TIME. xfstests (Phase 17) generic tests on the
 # fuse/.dcfs mount need, beyond the above: AIO, QUOTA (present), FALLOCATE

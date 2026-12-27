@@ -70,6 +70,8 @@
 #                     client or server is provided there).
 #   unicode           the kernel has UTF-8 tables (CONFIG_UNICODE): the casefold
 #                     feature of ext4 and chattr +F.
+#   fs_verity         files sealed by a hash of their text (CONFIG_FS_VERITY), on
+#                     ext4 and btrfs.
 #   fscrypt           per-file encryption (CONFIG_FS_ENCRYPTION). No test
 #                     uses it yet.
 #   ext4_acl          POSIX ACLs on ext4 (CONFIG_EXT4_FS_POSIX_ACL): the test
@@ -193,6 +195,13 @@
 //examples/loopback:pynfs_3_test_uml | module_nfsd | the modules bundle has nfsd
 //examples/loopback:pynfs_3_test_uml | module_nfsv4 | the modules bundle has nfsv4
 //examples/loopback:pynfs_3_test_uml | nfs_server | the modules bundle has nfsd
+//examples/no_daemon:filesystem_test_btrfs | fs_verity | the test seals a file with FS_IOC_ENABLE_VERITY
+//examples/no_daemon:filesystem_test_btrfs | module_btrfs | the modules bundle has btrfs
+//examples/no_daemon:filesystem_test_ext4 | ext4_acl | the test sets system.posix_acl_access on ext4
+//examples/no_daemon:filesystem_test_ext4 | ext4_security | the test sets security.capability on ext4
+//examples/no_daemon:filesystem_test_ext4 | fs_verity | the test seals a file with FS_IOC_ENABLE_VERITY
+//examples/no_daemon:filesystem_test_ext4 | quota | the test sets a project id
+//examples/no_daemon:filesystem_test_xfs | module_xfs | the modules bundle has xfs
 //test/qemu:cpus_test | second_cpu | the test is that the guest reports 2 online CPUs
 //test/qemu:cthon04_failure_test | module_nfsd | the modules bundle has nfsd
 //test/qemu:cthon04_failure_test | module_nfsv4 | the modules bundle has nfsv4

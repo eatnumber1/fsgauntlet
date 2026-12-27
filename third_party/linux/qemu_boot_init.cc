@@ -378,10 +378,14 @@ absl::Status CheckFuseIoUring() {
   return CheckSysfsFile("/sys/module/fuse/parameters/enable_uring");
 }
 
-// fscrypt and unicode: fs/ext4/sysfs.c lists the features encryption (under
-// CONFIG_FS_ENCRYPTION) and casefold (under CONFIG_UNICODE) (Linux 6.18).
+// fscrypt, fs_verity and unicode: fs/ext4/sysfs.c lists the features encryption
+// (under CONFIG_FS_ENCRYPTION), verity (under CONFIG_FS_VERITY) and casefold
+// (under CONFIG_UNICODE) (Linux 6.18).
 absl::Status CheckFscrypt() {
   return CheckSysfsFile("/sys/fs/ext4/features/encryption");
+}
+absl::Status CheckFsVerity() {
+  return CheckSysfsFile("/sys/fs/ext4/features/verity");
 }
 absl::Status CheckUnicode() {
   return CheckSysfsFile("/sys/fs/ext4/features/casefold");
@@ -474,6 +478,7 @@ constexpr NeedCheck kNeedChecks[] = {
      .check = CheckFailAlloc,
      .only_with = "/sys/kernel/debug/failslab"},
     {.name = "FSCRYPT", .check = CheckFscrypt},
+    {.name = "FS_VERITY", .check = CheckFsVerity},
     {.name = "FUSE_IO_URING",
      .check = CheckFuseIoUring,
      .since_minor = kLinux618},

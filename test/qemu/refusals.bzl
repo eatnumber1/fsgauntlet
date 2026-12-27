@@ -87,7 +87,7 @@ def guest_filesystem_refusal(name, daemons, images):
             "give the daemon's file name in the guest, with no slash",
             "test/qemu/guest_filesystem.bzl, \"guest_filesystem: name\"",
         )
-    if "plain" not in daemons:
+    if daemons and "plain" not in daemons:
         return refusal(
             "guest_filesystem(%s): daemons has no \"plain\"" % name,
             "give the build that ships as daemons[\"plain\"]",
@@ -100,6 +100,17 @@ def guest_filesystem_refusal(name, daemons, images):
                 "give every build of daemons an image, or drop the daemon",
                 "test/qemu/guest_filesystem.bzl, \"guest_filesystem: images\"",
             )
+    return None
+
+def fs_daemon_refusal(name, daemons):
+    """Why a test cannot have the daemon of the file system `name`, or None."""
+    if not daemons:
+        return refusal(
+            "the file system %s has no daemon" % name,
+            "give the test the `fs` whose daemon it starts, or take " +
+            "`dcfs` out (of a qemu_test, set `no_dcfs`)",
+            "test/qemu/guest_filesystem.bzl, \"guest_filesystem: daemons\"",
+        )
     return None
 
 def fs_build_refusal(name, build, images):

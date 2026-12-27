@@ -11,6 +11,7 @@ style_checks_test(
     approved_macros = "approved_macros.txt",
     findings = [
         "//examples/loopback:style_findings",
+        "//examples/no_daemon:style_findings",
         "//test/qemu:style_findings",
         "//third_party/debian:style_findings",
         "//third_party/linux:style_findings",

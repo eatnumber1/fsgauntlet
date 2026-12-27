@@ -41,7 +41,7 @@ load("//test/qemu:guest_limits.bzl", "guest_timeout")
 load("//test/qemu:kernel_variants.bzl", plan_kernel_series = "kernel_series")
 load("//test/qemu:coverage.bzl", "coverage_args", "coverage_data")
 load("//test/qemu:xfs_mkfs_options.bzl", "XFS_MKFS_WORD")
-load("//test/qemu:guest_filesystem.bzl", "DCFS", "fs_build")
+load("//test/qemu:guest_filesystem.bzl", "NO_DAEMON", "fs_build")
 load("//test/qemu:guest_daemon.bzl", "guest_daemon")
 load("//test/qemu:optimized.bzl", "optimized_binary")
 load("//test/qemu:guest_libs.bzl", "GUEST_LIBS_ENV", "GUEST_LIBS_TOOLS")
@@ -111,7 +111,7 @@ def qemu_cc_test(
         mem = None,
         asan_mem = None,
         modules = [],
-        fs = DCFS,
+        fs = NO_DAEMON,
         dcfs = False,
         dmsetup = False,
         strace = False,
