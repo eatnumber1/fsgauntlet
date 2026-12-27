@@ -33,6 +33,7 @@ module_lockd | CONFIG_LOCKD=y
 module_nfsv3 | CONFIG_NFS_V3=y
 module_nfsv4 | CONFIG_NFS_V4=y
 nfs_server | CONFIG_NFSD=y and its loopback network
+fs_verity | CONFIG_FS_VERITY=y (third_party/linux/uml/filesystems.config)
 fscrypt | CONFIG_FS_ENCRYPTION=y (third_party/linux/uml/filesystems.config)
 fuse_io_uring | CONFIG_FUSE_IO_URING=y (third_party/linux/uml/filesystems.config)
 fuse_passthrough | CONFIG_FUSE_PASSTHROUGH=y (third_party/linux/uml/filesystems.config)

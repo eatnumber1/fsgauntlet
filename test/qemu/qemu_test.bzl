@@ -27,7 +27,7 @@ load("//test/qemu:guest_limits.bzl", "guest_timeout")
 load("//test/qemu:kernel_variants.bzl", plan_kernel_series = "kernel_series")
 load("//test/qemu:xfs_mkfs_options.bzl", "XFS_MKFS_OPTIONS", "XFS_MKFS_WORD")
 load("//test/qemu:coverage.bzl", "COVERAGE_BUILD", "coverage_args", "coverage_data", "e2e_coverage_objects")
-load("//test/qemu:guest_filesystem.bzl", "DCFS", "fs_build", "fs_image")
+load("//test/qemu:guest_filesystem.bzl", "NO_DAEMON", "fs_build", "fs_image")
 load("//test/qemu:guest_helpers.bzl", "RARE_GUEST_HELPERS", "guest_helpers")
 load("//test/qemu:modules.bzl", "modules_cpio", "test_modules")
 load("//test/qemu:device_limit.bzl", "KNOWN_OVER_LIMIT")
@@ -680,7 +680,7 @@ def qemu_test(
         asan_mem = None,
         modules = [],
         kernel_failure = None,
-        fs = DCFS,
+        fs = NO_DAEMON,
         plain_dcfs = False,
         power_cut = [],
         cmdline = "",

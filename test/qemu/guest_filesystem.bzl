@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """The file system a guest test tests: its daemon and its guest images.
 
-qemu_test and qemu_cc_test take it as `fs`, DCFS unless the test says
+qemu_test and qemu_cc_test take it as `fs`, NO_DAEMON unless the test says
 otherwise. It is a struct, not a provider: the macros choose labels by the
 test's size while the package loads, and a provider is read only in analysis.
 """
@@ -10,6 +10,7 @@ load("//test/qemu:labels.bzl", "own")
 load(
     "//test/qemu:refusals.bzl",
     "fs_build_refusal",
+    "fs_daemon_refusal",
     "guest_filesystem_refusal",
 )
 
@@ -24,7 +25,8 @@ def guest_filesystem(name, daemons, images = {}, limits = None):
             (/test/data/<name>).
         daemons: the daemon's label by build: "plain", the build that ships,
             and, where the file system has one, "checked", the testonly build
-            that checks its own invariants.
+            that checks its own invariants. Empty for tests that start no
+            daemon, such as those of the kernel's file systems.
         images: the e2e initramfs's label by build: one for each of `daemons`,
             and, where the file system has it, "sanitized" (the plain daemon
             under ASan and UBSan). With no image at all, only qemu_cc_test
@@ -52,6 +54,9 @@ def fs_build(fs, size):
     The fast and presubmit tiers (small, medium) run the checked build, where
     the file system has one, and the others the plain one.
     """
+    refusal = fs_daemon_refusal(fs.name, fs.daemons)
+    if refusal:
+        fail(refusal)
     if size in ("small", "medium") and "checked" in fs.daemons:
         return "checked"
     return "plain"
@@ -64,15 +69,5 @@ def fs_image(fs, build):
         fail(refusal)
     return images[build]
 
-DCFS = guest_filesystem(
-    name = "dcfs",
-    daemons = {
-        "plain": own("//dcfs:main_static"),
-        "checked": own("//dcfs:main_static_checked"),
-    },
-    images = {
-        "plain": own("//test/qemu:initramfs"),
-        "checked": own("//test/qemu:initramfs_checked"),
-        "sanitized": own("//test/qemu:initramfs_sanitized"),
-    },
-)
+# No daemon: the test runs on the disks of the guest alone.
+NO_DAEMON = guest_filesystem(name = "none", daemons = {})
