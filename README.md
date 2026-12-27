@@ -18,8 +18,9 @@ rules are there. This repository adds what tests a file system:
 | [`test/qemu/guest/daemon_mount.h`](test/qemu/guest/daemon_mount.h) | starts, stops and crashes a daemon in a test |
 | `test/qemu/guest`, `third_party` | the suites |
 
-A project that uses it writes the `git_override`s of `MODULE.bazel` too: Bazel reads
-only those of the root module.
+[`test/other_module`](test/other_module) is a project that uses it. Such a project
+writes the `git_override`s of `MODULE.bazel` too: Bazel reads only those of the root
+module.
 
 It is being split off from [dircachefs](https://github.com/eatnumber1/dircachefs), and
 the files still have the namespace `dcfs`.

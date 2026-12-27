@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
+load("@fsgauntlet//test/qemu:qemu_cc_test.bzl", "qemu_cc_test")
+load("@fsgauntlet//third_party/pynfs:pynfs_test.bzl", "pynfs_guest_tests", "pynfs_rootfs")
+load(":file_system.bzl", "FILE_SYSTEM", "TABLES")
+
+package(features = ["layering_check"])
+
+# A test that mounts the file system in a guest.
+qemu_cc_test(
+    name = "guest_test",
+    size = "small",
+    srcs = ["guest_test.cc"],
+    dcfs = True,
+    disks = [("vdb", "ext4", "64M")],
+    fs = FILE_SYSTEM,
+    deps = [
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:guest",
+        "@fsgauntlet//test/qemu:daemon_mount",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# pynfs's locking groups against it, exported over NFSv4.
+pynfs_rootfs(
+    name = "rootfs_pynfs",
+    filesystem = "@fsgauntlet//examples/loopback",
+)
+
+pynfs_guest_tests(
+    cmdline = "dcfs_pynfs_daemon=/opt/pynfs/loopback",
+    guest_binary = "/opt/pynfs/runner",
+    rootfs = ":rootfs_pynfs",
+    tables = TABLES,
+)
+
+style_findings_here()

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# A module that depends on fsgauntlet (README.md). It is no package of
+# fsgauntlet: .bazelignore names it.
+module(name = "other_module")
+
+bazel_dep(name = "abseil-cpp", version = "20260817.0", repo_name = "absl")
+bazel_dep(name = "bedrock")
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
+bazel_dep(name = "fsgauntlet")
+local_path_override(
+    module_name = "fsgauntlet",
+    path = "../..",
+)
+
+# As in fsgauntlet's MODULE.bazel: Bazel reads only the root module's.
+git_override(
+    module_name = "bedrock",
+    commit = "799d01198f284afb6552cdfb7033609d78199376",
+    remote = "https://github.com/eatnumber1/bedrock.git",
+)
+
+git_override(
+    module_name = "fusewire",
+    commit = "4977adba1eb7b78121b7e0f59fce63f2c95bb2d9",
+    remote = "https://github.com/eatnumber1/fusewire.git",
+)
+
+git_override(
+    module_name = "ringwork",
+    commit = "126b71a0fec850f5729c3452aaa39fd6dcdfafab",
+    remote = "https://github.com/eatnumber1/ringwork.git",
+)
+
+# Without these lines Bazel takes the machine's compiler, without a word.
+llvm = use_extension("@bedrock//third_party/llvm:toolchain.bzl", "toolchain")
+use_repo(llvm, "llvm_toolchain")
+
+register_toolchains("@llvm_toolchain//:all")

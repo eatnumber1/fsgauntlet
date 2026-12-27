@@ -1,0 +1,2 @@
+# A module of its own, which depends on this one (its README.md).
+test/other_module
