@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# The findings of :style_checks_test that are allowed, one line for each file,
+# function and check: path|function|check|count. The list only shrinks.
+test/qemu/guest/status_wire_test.cc|TEST|const_local_value|1
+test/qemu/guest/status_wire_test.cc|RoundTrip|status_without_builder|1

@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+# The error severity lines of a daemon's log, for the tests and the guest
+# runners that fail on any.
+cc_library(
+    name = "error_lines",
+    hdrs = ["guest/error_lines.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@absl//absl/algorithm:container",
+        "@absl//absl/strings",
+    ],
+)
+
+# The one place that serializes an absl::Status, payloads included (a child
+# process's answer to its parent).
+cc_library(
+    name = "status_wire",
+    srcs = ["guest/status_wire.cc"],
+    hdrs = ["guest/status_wire.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@absl//absl/status",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+    ],
+)
+
+cc_test(
+    name = "status_wire_test",
+    size = "small",
+    timeout = "short",
+    srcs = ["guest/status_wire_test.cc"],
+    deps = [
+        ":status_wire",
+        "@bedrock//bedrock:status",
+        "@absl//absl/status",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Last: it takes the targets declared above it.
+style_findings_here()

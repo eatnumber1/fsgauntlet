@@ -4,8 +4,19 @@ Runs the tests of a file system in QEMU guests, from Bazel: your own GoogleTest
 tests, and the pjdfstest, SibylFS, LTP, Connectathon and pynfs suites.
 
 It is being split off from [dircachefs](https://github.com/eatnumber1/dircachefs),
-and the code is not here yet. Until it is, the harness is dircachefs's
-[test/qemu](https://github.com/eatnumber1/dircachefs/tree/main/test/qemu).
+piece by piece. Until all of it is here, use dircachefs's
+[test/qemu](https://github.com/eatnumber1/dircachefs/tree/main/test/qemu). The
+files keep the namespace `dcfs` and, but for two, the paths they have there, so that
+dircachefs can change over without an edit of each `#include`. The two are
+`error_lines` and `status_wire`: they are in `dcfs/testonly` there and in
+`test/qemu/guest` here.
+
+## Building
+
+`bazel test //...` runs everything. `--config=sanitize` does so with the address
+and undefined-behaviour sanitizers. CI runs both on
+[BuildBuddy](https://www.buildbuddy.io), which `--config=remote` uses too
+(`buildbuddy.bazelrc`; the key goes into your own `~/.bazelrc`).
 
 ## Submitting a change
 
