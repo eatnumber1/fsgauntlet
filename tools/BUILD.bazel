@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load("@bedrock//tools:style_checks_test.bzl", "style_checks_test")
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+package(features = ["layering_check"])
 
 # clang-tidy and bedrock's own checks over every C++ target here. A new package
 # has to be named in `findings`.
@@ -11,7 +15,27 @@ style_checks_test(
         "//examples/loopback:style_findings",
         "//test/qemu:style_findings",
         "//third_party/ltp:style_findings",
+        "//tools:style_findings",
     ],
     thin_syscall_twin_sites = "thin_syscall_twin_sites.txt",
     unordered_walk_sites = "unordered_walk_sites.txt",
 )
+
+cc_test(
+    name = "pins_test",
+    size = "small",
+    srcs = ["pins_test.cc"],
+    data = [
+        "//:MODULE.bazel",
+        "//:test/other_module/MODULE.bazel",
+    ],
+    deps = [
+        "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+style_findings_here()

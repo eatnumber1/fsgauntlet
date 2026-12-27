@@ -11,4 +11,4 @@ bazel test //...
 ```
 
 `MODULE.bazel` repeats the `git_override`s of fsgauntlet's, as each such project has
-to. Change them together.
+to. `//tools:pins_test` of fsgauntlet checks that they are the same.
