@@ -11,6 +11,7 @@ load(
     "TRIXIE_PYTHON",
     "TRIXIE_TEST",
     "TRIXIE_XFSTESTS",
+    "TRIXIE_XFSTESTS_BUILD",
 )
 load(":trixie.bzl", "KBUILD_USERS", "trixie_host_tools", "trixie_python_tool")
 
@@ -296,6 +297,15 @@ debian_tree(
 debian_tree(
     name = "trixie_xfstests_tree",
     debs = ["@trixie_xfstests//%s:data" % p for p in TRIXIE_XFSTESTS],
+    visibility = ["//visibility:public"],
+)
+
+# The static libraries and headers of two xfstests programs (BUILD.xfstests):
+# a tree of its own, so that none of it is in the image of trixie_xfstests_tree.
+debian_tree(
+    name = "trixie_xfstests_build_tree",
+    testonly = True,
+    debs = ["@trixie_xfstests_build//%s:data" % p for p in TRIXIE_XFSTESTS_BUILD],
     visibility = ["//visibility:public"],
 )
 
