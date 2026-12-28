@@ -17,7 +17,7 @@ local_path_override(
 # As in fsgauntlet's MODULE.bazel: Bazel reads only the root module's.
 git_override(
     module_name = "bedrock",
-    commit = "acbee57f8a21bae98b9fbe848cecaf7328238225",
+    commit = "e9642076e6b8bcfee8015f2fe73f8e5500322329",
     remote = "https://github.com/eatnumber1/bedrock.git",
 )
 

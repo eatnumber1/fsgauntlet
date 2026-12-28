@@ -14,6 +14,8 @@ style_checks_test(
         "//test/qemu:style_findings",
         "//third_party/ltp:style_findings",
         "//third_party/pjdfstest:style_findings",
+        "//third_party/pynfs:style_findings",
+        "//third_party/xfstests:style_findings",
         "//tools:style_findings",
     ],
     thin_syscall_twin_sites = "thin_syscall_twin_sites.txt",
@@ -23,6 +25,7 @@ style_checks_test(
 cc_test(
     name = "pins_test",
     size = "small",
+    timeout = "short",
     srcs = ["pins_test.cc"],
     data = [
         "//:MODULE.bazel",

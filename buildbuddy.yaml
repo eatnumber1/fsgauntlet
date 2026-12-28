@@ -61,7 +61,7 @@ actions:
       # How much of the harness the tests run, which must not fall below
       # test/qemu/coverage_floor.txt.
       - run: bazel coverage --keep_going //test/qemu/... //third_party/pynfs/... || echo "FAILED coverage" | tee -a /tmp/failed
-      - run: (git show origin/main:test/qemu/coverage_floor.txt || true) >/tmp/old_floor && git ls-files >/tmp/sources
+      - run: git show origin/main:test/qemu/coverage_floor.txt >/tmp/old_floor && git ls-files >/tmp/sources
       - run: bazel run @bedrock//tools/coverage:coverage_floor -- "$(bazel info output_path)/_coverage/_coverage_report.dat" "$PWD/test/qemu/coverage_floor.txt" /tmp/old_floor /tmp/sources || echo "FAILED coverage_floor" | tee -a /tmp/failed
       - run: if [[ -e /tmp/failed ]]; then cat /tmp/failed; exit 1; fi
   # The tests with the tag `manual`: those on the other kernels, and the whole of

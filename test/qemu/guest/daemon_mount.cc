@@ -56,8 +56,8 @@ enum class MountWait { kMounted, kDaemonExited };
 // The type is matched too: the mount point may be a mount already. The
 // daemon's exit is the event to wait on, not a timer. poll(2) on
 // /proc/self/mounts reports POLLPRI|POLLERR when the mount table changed since
-// the open or the last report (fs/proc_namespace.c:32 (Linux v7.3-rc7); the
-// open records the table's event count, fs/proc_namespace.c:272).
+// the open or the last report (fs/proc_namespace.c:mounts_poll, Linux
+// v7.3-rc7; mounts_open_common there records the table's event count).
 absl::StatusOr<MountWait> WaitForMount(const FileDescriptor &mounts,
                                        const FileDescriptor &pidfd,
                                        std::string_view mountpoint,
