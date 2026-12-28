@@ -22,6 +22,7 @@ using ::absl_testing::IsOkAndHolds;
 using ::dcfs::DaemonMount;
 
 TEST(GuestTest, AFileWrittenThroughTheMountIsInTheSource) {
+  ASSERT_THAT(dcfs::TurnOnFuseRing(), IsOk());
   std::string source = absl::StrCat(dcfs::TestTmp(), "/source");
   std::string mount = absl::StrCat(dcfs::TestTmp(), "/mount");
   ASSERT_THAT(dcfs::Mkdir(source), IsOk());

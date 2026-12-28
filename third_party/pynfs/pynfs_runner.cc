@@ -79,6 +79,7 @@ constexpr char kRpcPipefs[] = "/var/lib/nfs/rpc_pipefs";
 // nfsd's filesystem's mount point, which the kernel's /proc always has
 // (fs/proc/root.c: proc_root_init, Linux v7.3-rc7).
 constexpr char kNfsdFs[] = "/proc/fs/nfsd";
+constexpr char kCpuDirectory[] = "/sys/devices/system/cpu";
 // The grace-wait probe: its mount point and the directory it creates.
 constexpr char kProbe[] = "/nfs-probe";
 constexpr char kProbeDir[] = "/nfs-probe/grace-wait";
@@ -602,6 +603,33 @@ absl::Status CheckDcfsLog() {
          << " error line(s), the first: " << errors.front();
 }
 
+// Gives programs a rate of the CPU's cycle counter to read. Without one,
+// Abseil's Mutex measures it at the first wait of a program
+// (absl/base/internal/sysinfo.cc, MeasureTscFrequency): it sleeps for 1 ms and
+// then twice as long each time, until two results agree. The counter is the
+// host's and the sleeps are on the virtual clock, so it is chance when they do,
+// and two boots then differ by up to 255 ms.
+absl::Status NameCounterRate() {
+  // chosen: 1 GHz, in kHz. Abseil only spaces out its reads of a thread's
+  // priority by it.
+  std::vector<std::pair<std::string, std::string>> files = {
+      {"cpu0/tsc_freq_khz", "1000000\n"}};
+  // The kernel's directory takes no new file, so another takes its place, with
+  // those of its files that a program here reads.
+  for (std::string_view name : {"online", "possible"}) {
+    ASSIGN_OR_RETURN(std::string text,
+                     ReadFileToString(absl::StrCat(kCpuDirectory, "/", name)));
+    files.emplace_back(name, std::move(text));
+  }
+  RETURN_IF_ERROR(syscalls::mount("tmpfs", kCpuDirectory, "tmpfs", 0, nullptr));
+  RETURN_IF_ERROR(syscalls::mkdir(absl::StrCat(kCpuDirectory, "/cpu0"), 0755));
+  for (const auto &[name, text] : files) {
+    RETURN_IF_ERROR(
+        WriteStringToFile(absl::StrCat(kCpuDirectory, "/", name), text));
+  }
+  return absl::OkStatus();
+}
+
 // The command that serves kSrc at kMnt in the foreground: mount.dcfs, unless
 // the dcfs_pynfs_daemon= word names the program of another file system in the
 // image, which takes the two paths.
@@ -609,6 +637,8 @@ absl::StatusOr<std::vector<std::string>> DaemonCommand() {
   ASSIGN_OR_RETURN(std::optional<std::string> program,
                    CmdlineWord("dcfs_pynfs_daemon="));
   if (program.has_value()) {
+    // mount.dcfs needs no such rate: dcfs waits for none of those Mutexes.
+    RETURN_IF_ERROR(NameCounterRate());
     return std::vector<std::string>{*std::move(program), kSrc, kMnt};
   }
   return std::vector<std::string>{

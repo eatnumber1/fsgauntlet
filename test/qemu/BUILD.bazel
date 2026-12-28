@@ -7,7 +7,7 @@ load("@bedrock//test/qemu:tree_zip.bzl", "tree_zip")
 load("@bedrock//test/qemu:wrapper_calls.bzl", "wrapped_qemu_cc_test")
 load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
-load("//examples/loopback:filesystem.bzl", "LOOPBACK")
+load(":guest_filesystem.bzl", "guest_filesystem")
 load(":guest_filesystem_test.bzl", "guest_filesystem_test_suite")
 load(":qemu_cc_test.bzl", "qemu_cc_test")
 load(":sibylfs_data.bzl", "SIBYLFS_DATA")
@@ -34,20 +34,25 @@ cc_library(
         "@bedrock//bedrock:status",
         "@bedrock//bedrock:syscalls",
         "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock:whole_file",
         "@bedrock//bedrock/testonly:files",
         "@bedrock//bedrock/testonly:process",
         "@bedrock//test/qemu:guest",
     ],
 )
 
-# Against the guest's kernel and a mount of the example.
+# Against the guest's kernel and a mount of fusewire's example.
 qemu_cc_test(
     name = "daemon_mount_test",
     size = "small",
     srcs = ["guest/daemon_mount_test.cc"],
     dcfs = True,
     disks = [("vdb", "ext4", "64M")],
-    fs = LOOPBACK,
+    fs = guest_filesystem(
+        name = "loopback",
+        daemons = {"plain": "@fusewire//examples/loopback"},
+        tables = TABLES,
+    ),
     deps = [
         ":daemon_mount",
         "@absl//absl/base:log_severity",

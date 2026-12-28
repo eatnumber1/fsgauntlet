@@ -42,6 +42,7 @@ TEST(LoopbackSibylfsTest, OnlyTheListedScriptsAreRejected) {
                        Listed("guest/sibylfs.ext4.backing_divergences"));
   ASSERT_OK_AND_ASSIGN(std::vector<std::string> rejected,
                        Listed("sibylfs.rejected"));
+  ASSERT_THAT(dcfs::TurnOnFuseRing(), IsOk());
   std::string source = absl::StrCat(dcfs::TestTmp(), "/source");
   std::string mount = absl::StrCat(dcfs::TestTmp(), "/mount");
   ASSERT_THAT(dcfs::Mkdir(source), IsOk());

@@ -3,9 +3,10 @@
 Runs the tests of a file system in QEMU guests, from Bazel: your own GoogleTest
 tests, and the xfstests, pjdfstest, SibylFS, LTP, Connectathon and pynfs suites.
 
-[`examples/loopback`](examples/loopback) shows how: a small FUSE file system,
-its tests, and all of the suites. A guest is a QEMU machine or User-Mode Linux,
-with Linux 6.12, 6.18 or 7.3, and ext4, XFS and btrfs disks.
+[`examples/loopback`](examples/loopback) shows how: all of the suites on a small
+FUSE file system, the example of
+[fusewire](https://github.com/eatnumber1/fusewire). A guest is a QEMU machine or
+User-Mode Linux, with Linux 6.12, 6.18 or 7.3, and ext4, XFS and btrfs disks.
 
 The guests themselves come from
 [bedrock](https://github.com/eatnumber1/bedrock), which runs any program in one:

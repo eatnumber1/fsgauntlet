@@ -126,6 +126,7 @@ build --@bedrock//checks:host_programs_allowed=//third_party/xfstests:dev_files
 # The builds of other projects, which make headers with a configure script or
 # with cp and sed.
 build --@bedrock//checks:host_programs_allowed=@@+http_archive+liburing//:generate_headers
+build --@bedrock//checks:host_programs_allowed=@@liburing+//:generate_headers
 build --@bedrock//checks:host_programs_allowed=@@+http_archive+ltp//:configure_run
 build --@bedrock//checks:host_programs_allowed=@@+http_archive+pjdfstest//:config_h
 build --@bedrock//checks:host_programs_allowed=@@+http_archive+xfsprogs//:staged_headers

@@ -37,6 +37,7 @@
 #include "bedrock/syscalls_process.h"
 #include "bedrock/testonly/files.h"
 #include "bedrock/testonly/process.h"
+#include "bedrock/whole_file.h"
 #include "test/qemu/guest/guest.h"
 
 namespace dcfs {
@@ -261,6 +262,13 @@ absl::Status StatTopmostRoot(std::string_view mountpoint) {
   // Linux v7.3-rc7.
   std::string_view walked = mountpoint == "/" ? "/.." : mountpoint;
   return syscalls::stat(walked).status();
+}
+
+absl::Status TurnOnFuseRing() {
+  // The switch is there once the module is, which this loads.
+  RETURN_IF_ERROR(BackingOpenat(DirFd::kCwd, "/dev/fuse", O_RDWR).status());
+  return bedrock::WriteStringToFile("/sys/module/fuse/parameters/enable_uring",
+                                    "1");
 }
 
 }  // namespace dcfs

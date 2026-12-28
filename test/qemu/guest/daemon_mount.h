@@ -124,6 +124,11 @@ class DaemonMount {
 // a mount stacked on it, unless the path walks into that mount.
 absl::Status StatTopmostRoot(std::string_view mountpoint);
 
+// Turns FUSE over io_uring on in the kernel, for a file system that is served
+// so. It is off after a boot, and turning it on is the administrator's to do,
+// which in a guest is the test.
+absl::Status TurnOnFuseRing();
+
 }  // namespace dcfs
 
 #endif  // TEST_QEMU_GUEST_DAEMON_MOUNT_H_

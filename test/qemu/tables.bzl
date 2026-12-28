@@ -6,13 +6,13 @@ is made from (test/qemu/guest_limits.bzl there).
 """
 
 load("@bedrock//test/qemu:guest_tables.bzl", "guest_tables")
+load("//examples/loopback:not_on.bzl", "loopback_not_on")
 
 TABLES = guest_tables(
     limits = {
         "//examples/loopback:cthon04_test_local": ("moderate", 173, 6.5, 27.4, "2026-12-26", "plain"),
         "//examples/loopback:cthon04_test_nfs3": ("moderate", 175, 31.9, 48.1, "2026-12-26", "plain"),
         "//examples/loopback:cthon04_test_nfs4": ("moderate", 174, 35.0, 48.8, "2026-12-26", "plain"),
-        "//examples/loopback:loopback_test": ("short", 6, 5.95, 9.9, "2026-12-26", "plain"),
         "//examples/loopback:ltp_test": ("moderate", 5, 43.2, 93.9, "2026-12-26", "asan"),
         "//examples/loopback:pjdfstest_test": ("long", 10, 53, 128.6, "2026-12-26", "asan"),
         "//examples/loopback:pynfs_0_test_uml": ("moderate", 8, 16, 27.4, "2026-12-26", "plain"),
@@ -32,6 +32,11 @@ TABLES = guest_tables(
         "//test/qemu:xfstests_image_test": ("moderate", 3, 22.7, 23.3, "2026-12-28", "asan"),
         "//third_party/pynfs:pynfs_file_test": ("short", 101, 3.8, 9.5, "2026-12-19", "plain"),
         "//third_party/pynfs:pynfs_runner_cleanup_test": ("short", 103, 4.4, 13.6, "2026-12-19", "plain"),
+    },
+    not_on = loopback_not_on("//examples/loopback") | {
+        "//test/qemu:daemon_mount_test": {
+            "6_12": "its file system needs FUSE over io_uring",
+        },
     },
     push = {
         "//test/qemu:nfs_server_test": {
