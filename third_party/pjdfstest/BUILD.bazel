@@ -1,1 +1,32 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+load("@bedrock//test/qemu:host_only.bzl", "HOST_ONLY_CC_COMPATIBLE")
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+package(features = ["layering_check"])
+
+cc_test(
+    name = "sleep_test",
+    size = "small",
+    timeout = "short",
+    srcs = ["sleep_test.cc"],
+    data = [
+        "@bedrock//test/env:busybox",
+        "@pjdfstest//:tests",
+    ],
+    env = {
+        "BUSYBOX": "$(rootpath @bedrock//test/env:busybox)",
+        "PJDFSTEST_TESTS": "$(rootpaths @pjdfstest//:tests)",
+    },
+    target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
+    deps = [
+        "@absl//absl/strings",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//test/qemu:test_environment_value",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+style_findings_here()
