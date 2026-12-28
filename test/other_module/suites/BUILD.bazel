@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# What the guest tests of another module take from the suites, apart from the
+# macros that ../file_system calls: whether it may, and whether it builds there.
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@fsgauntlet//test/qemu:ltp_lock_tests.bzl", "LTP_LOCK_PROGRAMS")
+load("@fsgauntlet//test/qemu:sibylfs_data.bzl", "SIBYLFS_DATA")
+load("@fsgauntlet//test/qemu:xfstests_rootfs.bzl", "xfstests_rootfs")
+
+# With a list, a helper and a wrapper of the file system's own.
+xfstests_rootfs(
+    name = "xfstests_rootfs",
+    helpers = [":helper_mount_own"],
+    lists = ["xfstests.excluded"],
+    wrappers = {"mount": ":mount_wrapper"},
+)
+
+[genrule(
+    name = name,
+    testonly = 1,
+    outs = [name + ".sh"],
+    cmd = "echo '#!/bin/sh' >$@",
+    executable = True,
+) for name in [
+    "helper_mount_own",
+    "mount_wrapper",
+]]
+
+build_test(
+    name = "suites_build_test",
+    size = "small",
+    targets = LTP_LOCK_PROGRAMS + SIBYLFS_DATA + [
+        ":xfstests_rootfs",
+        "@fsgauntlet//test/qemu:error_lines",
+        "@fsgauntlet//third_party/debian:rootfs_cthon04",
+        "@fsgauntlet//third_party/pjdfstest:tests",
+        "@fsgauntlet//third_party/xfstests:fsstress",
+        "@fsgauntlet//third_party/xfstests:fsx",
+        "@fsgauntlet//third_party/xfstests:replay-log",
+        "@fsgauntlet//third_party/xfstests:scripts",
+    ],
+)

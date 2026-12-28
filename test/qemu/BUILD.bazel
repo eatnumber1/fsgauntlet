@@ -443,7 +443,7 @@ cc_test(
 cc_library(
     name = "error_lines",
     hdrs = ["guest/error_lines.h"],
-    visibility = ["//third_party/pynfs:__pkg__"],
+    visibility = ["//visibility:public"],
     deps = [
         "@absl//absl/algorithm:container",
         "@absl//absl/strings",

@@ -3,7 +3,8 @@
 Tests a file system as another project does: a GoogleTest test that mounts it, and
 the pynfs suite. Bazel treats a dependency differently from the root module, so what
 works in fsgauntlet's own build can be refused here. The file system is
-`examples/loopback`, under a name of this module's own.
+`examples/loopback`, under a name of this module's own. `suites` builds the rest of
+what such a project takes from the suites.
 
 ```bash
 cd test/other_module

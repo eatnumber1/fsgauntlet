@@ -5,6 +5,13 @@ load("@rules_cc//cc:defs.bzl", "cc_test")
 
 package(features = ["layering_check"])
 
+# For other modules, which cannot name @pjdfstest.
+alias(
+    name = "tests",
+    actual = "@pjdfstest//:tests",
+    visibility = ["//visibility:public"],
+)
+
 cc_test(
     name = "sleep_test",
     size = "small",
@@ -12,11 +19,11 @@ cc_test(
     srcs = ["sleep_test.cc"],
     data = [
         "@bedrock//test/env:busybox",
-        "@pjdfstest//:tests",
+        ":tests",
     ],
     env = {
         "BUSYBOX": "$(rootpath @bedrock//test/env:busybox)",
-        "PJDFSTEST_TESTS": "$(rootpaths @pjdfstest//:tests)",
+        "PJDFSTEST_TESTS": "$(rootpaths :tests)",
     },
     target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
     deps = [

@@ -4,6 +4,7 @@
 module(name = "other_module")
 
 bazel_dep(name = "abseil-cpp", version = "20260817.0", repo_name = "absl")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "bedrock")
 bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
 bazel_dep(name = "fsgauntlet")

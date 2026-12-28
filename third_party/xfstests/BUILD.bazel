@@ -2,6 +2,19 @@
 
 load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
 
+# For other modules, which cannot name @xfstests. The image of its guests is
+# //test/qemu:xfstests_rootfs.bzl's.
+[alias(
+    name = name,
+    actual = "@xfstests//:" + name,
+    visibility = ["//visibility:public"],
+) for name in [
+    "fsstress",
+    "fsx",
+    "replay-log",
+    "scripts",
+]]
+
 # What we write for xfstests' ltp/: the stand-in for xfsprogs' <xfs/xfs.h>
 # (see the header's comment). The overlay BUILD.xfstests depends on it.
 cc_library(
