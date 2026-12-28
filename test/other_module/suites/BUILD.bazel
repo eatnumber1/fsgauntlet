@@ -31,6 +31,10 @@ build_test(
     targets = LTP_LOCK_PROGRAMS + SIBYLFS_DATA + [
         ":xfstests_rootfs",
         "@fsgauntlet//test/qemu:error_lines",
+        "@fsgauntlet//test/qemu:guest/pjdfstest.btrfs.backing_failures",
+        "@fsgauntlet//test/qemu:guest/pjdfstest.ext4.backing_failures",
+        "@fsgauntlet//test/qemu:guest/pjdfstest.xfs.backing_failures",
+        "@fsgauntlet//test/qemu:ltp_case_name",
         "@fsgauntlet//third_party/debian:rootfs_cthon04",
         "@fsgauntlet//third_party/pjdfstest:tests",
         "@fsgauntlet//third_party/xfstests:fsstress",
