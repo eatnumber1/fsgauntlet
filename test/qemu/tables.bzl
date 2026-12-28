@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 """What this repository has measured and decided of its guest tests.
 
-A row of `limits` is one of bedrock's GUEST_LIMITS, whose comment says what it is
-made from (test/qemu/guest_limits.bzl there).
+A row of `limits` is one of bedrock's GUEST_LIMITS, whose comment says what it
+is made from (test/qemu/guest_limits.bzl there).
 """
 
 load("@bedrock//test/qemu:guest_tables.bzl", "guest_tables")

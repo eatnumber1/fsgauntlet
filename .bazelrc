@@ -106,6 +106,13 @@ build --per_file_copt=\
 .*(_test|_guest)[^/]*\\.(cc|h),-external/.*,-\\x40.*@-Wno-global-constructors
 build --linkopt -Wl,--fatal-warnings
 build --dynamic_mode=off
+# The programs that a step runs load no library of the machine.
+build --host_features=fully_static_link
+
+# The checks of the shared rules, on each target that is built (README.md, "The
+# rules"), and what they let pass.
+build --aspects=@bedrock//checks:defs.bzl%source_checks
+build --@bedrock//checks:exceptions=//:source_checks.txt
 
 # The lint's: the code is still in the namespace of dircachefs.
 build --@bedrock//tools/style_matchers:namespaces=dcfs

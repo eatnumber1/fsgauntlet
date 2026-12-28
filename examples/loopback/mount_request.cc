@@ -123,7 +123,7 @@ absl::StatusOr<MountRequest> ParseCommandLine(
   if (!args.empty() && absl::EndsWith(args[0], "mount.fuse.loopback")) {
     return ParseHelper(args.subspan(1));
   }
-  constexpr size_t kForegroundArgs = 3;
+  constexpr size_t kForegroundArgs = 3;  // as kUsage has them
   if (args.size() != kForegroundArgs) {
     return bedrock::InvalidArgumentErrorBuilder() << kUsage;
   }

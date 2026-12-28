@@ -10,6 +10,7 @@
  * ioctl for it) and fsstress counts the failure, so the coverage lost is
  * exactly fsstress's XFS-only operations.
  */
+
 #ifndef DCFS_XFSTESTS_SHIM_XFS_H
 #define DCFS_XFSTESTS_SHIM_XFS_H
 

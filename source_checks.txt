@@ -1,0 +1,3 @@
+# What the checks of the shared rules let pass (README.md, "The rules"):
+# PATH | REASON | CHECK | COUNT
+# shrink-only: bar-count

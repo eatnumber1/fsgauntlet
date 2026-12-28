@@ -3,6 +3,9 @@
 # For the notices of a release that links the harness.
 exports_files(["LICENSE"])
 
+# What the checks of the shared rules let pass (.bazelrc).
+exports_files(["source_checks.txt"])
+
 # For //tools:pins_test, and //docs/rules:agents.
 exports_files(
     [
