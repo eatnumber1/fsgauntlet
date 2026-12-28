@@ -12,6 +12,7 @@
 #include "absl/strings/str_cat.h"
 #include "absl/time/time.h"
 #include "bedrock/testonly/assert_ok_and_assign.h"
+#include "bedrock/testonly/case_name.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "third_party/pynfs/pynfs_tests.h"
@@ -179,26 +180,36 @@ TEST(FindPynfsBaseline, ReadsAFailuresMessageWithItsWhitespaceCollapsed) {
               NotNull());
 }
 
-TEST(FindPynfsBaseline, RejectsAFailureWhoseMessageDiffersOnTheDcfsExport) {
+struct FailureMessages {
+  std::string_view name;
+  std::string_view plain;
+  std::string_view dcfs;
+};
+
+class FindPynfsBaselineOtherMessage
+    : public testing::TestWithParam<FailureMessages> {};
+
+// NOLINTNEXTLINE(misc-override-with-different-visibility): gtest macro code
+TEST_P(FindPynfsBaselineOtherMessage, IsRejected) {
   // A partial fix of pynfs, or another failure with the same class on both
   // exports, must not stay accepted under the old reason.
   ASSERT_OK_AND_ASSIGN(std::vector<PynfsBaselineEntry> entries,
                        ParsePynfsBaseline(kLock18));
-  EXPECT_THAT(
-      FindPynfsBaseline(entries, PynfsSuite::k40, "LOCK18",
-                        Result(PynfsClass::kFailure, kTypeError),
-                        Result(PynfsClass::kFailure, "Locking is not fair")),
-      IsNull());
-}
-
-TEST(FindPynfsBaseline, RejectsAFailureWhoseMessageDiffersOnThePlainExport) {
-  ASSERT_OK_AND_ASSIGN(std::vector<PynfsBaselineEntry> entries,
-                       ParsePynfsBaseline(kLock18));
   EXPECT_THAT(FindPynfsBaseline(entries, PynfsSuite::k40, "LOCK18",
-                                Result(PynfsClass::kFailure, "NFS4ERR_DELAY"),
-                                Result(PynfsClass::kFailure, kTypeError)),
+                                Result(PynfsClass::kFailure, GetParam().plain),
+                                Result(PynfsClass::kFailure, GetParam().dcfs)),
               IsNull());
 }
+
+// NOLINTNEXTLINE(modernize-type-traits): gtest macro expansion.
+INSTANTIATE_TEST_SUITE_P(
+    Cases, FindPynfsBaselineOtherMessage,
+    testing::Values(
+        FailureMessages{"RejectsAFailureWhoseMessageDiffersOnTheDcfsExport",
+                        kTypeError, "Locking is not fair"},
+        FailureMessages{"RejectsAFailureWhoseMessageDiffersOnThePlainExport",
+                        "NFS4ERR_DELAY", kTypeError}),
+    bedrock::CaseName());
 
 TEST(FindPynfsBaseline, RejectsAFailureWithNoMessage) {
   ASSERT_OK_AND_ASSIGN(std::vector<PynfsBaselineEntry> entries,
@@ -260,18 +271,30 @@ TEST(ParsePynfsBaseline, RejectsAnUncoveredMarkerWithoutARow) {
       StatusIs(absl::StatusCode::kInvalidArgument, HasSubstr("UNCOVERED")));
 }
 
-TEST(ParsePynfsBaseline, RejectsAnEntryWithoutTheBar) {
-  EXPECT_THAT(
-      ParsePynfsBaseline("LOCK1 40 FAILURE FAILURE a message and a why\n"),
-      StatusIs(absl::StatusCode::kInvalidArgument,
-               HasSubstr("LOCK1 40 FAILURE")));
-}
+class ParsePynfsBaselineIncompleteEntry
+    : public testing::TestWithParam<bedrock::NamedInput<std::string_view>> {};
 
-TEST(ParsePynfsBaseline, RejectsAnEntryWithNoMessage) {
-  EXPECT_THAT(ParsePynfsBaseline("LOCK1 40 FAILURE FAILURE | a why\n"),
+// NOLINTNEXTLINE(misc-override-with-different-visibility): gtest macro code
+TEST_P(ParsePynfsBaselineIncompleteEntry, IsRejected) {
+  EXPECT_THAT(ParsePynfsBaseline(GetParam().input),
               StatusIs(absl::StatusCode::kInvalidArgument,
                        HasSubstr("LOCK1 40 FAILURE")));
 }
+
+// NOLINTNEXTLINE(modernize-type-traits): gtest macro expansion.
+INSTANTIATE_TEST_SUITE_P(
+    Cases, ParsePynfsBaselineIncompleteEntry,
+    testing::Values(
+        bedrock::NamedInput<std::string_view>{
+            "RejectsAnEntryWithoutTheBar",
+            "LOCK1 40 FAILURE FAILURE a message and a why\n"},
+        bedrock::NamedInput<std::string_view>{
+            "RejectsAnEntryWithNoMessage",
+            "LOCK1 40 FAILURE FAILURE | a why\n"},
+        bedrock::NamedInput<std::string_view>{
+            "RejectsAnEntryWithNoWhy",
+            "LOCK1 40 FAILURE FAILURE a message |\n"}),
+    bedrock::CaseName());
 
 TEST(ParsePynfsBaseline, RejectsAnUnknownSuite) {
   // A typo would make an entry that never matches any code.
@@ -286,12 +309,6 @@ TEST(ParsePynfsBaseline, RejectsAnUnknownOutcomeClass) {
       StatusIs(absl::StatusCode::kInvalidArgument, HasSubstr("FAILED")));
   EXPECT_THAT(ParsePynfsBaseline("LOCK1 40 FAILURE FAIL a message | a why\n"),
               StatusIs(absl::StatusCode::kInvalidArgument, HasSubstr("FAIL ")));
-}
-
-TEST(ParsePynfsBaseline, RejectsAnEntryWithNoWhy) {
-  EXPECT_THAT(ParsePynfsBaseline("LOCK1 40 FAILURE FAILURE a message |\n"),
-              StatusIs(absl::StatusCode::kInvalidArgument,
-                       HasSubstr("LOCK1 40 FAILURE")));
 }
 
 TEST(PynfsRequestOverride, TheExplicitRequestWins) {
