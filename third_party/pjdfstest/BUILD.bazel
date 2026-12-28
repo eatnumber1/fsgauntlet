@@ -18,8 +18,8 @@ cc_test(
     timeout = "short",
     srcs = ["sleep_test.cc"],
     data = [
-        "@bedrock//test/env:busybox",
         ":tests",
+        "@bedrock//test/env:busybox",
     ],
     env = {
         "BUSYBOX": "$(rootpath @bedrock//test/env:busybox)",

@@ -22,13 +22,6 @@ cc_library(
     hdrs = ["guest/daemon_mount.h"],
     visibility = ["//visibility:public"],
     deps = [
-        "@bedrock//test/qemu:guest",
-        "@bedrock//bedrock:backing_syscalls",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock:syscalls_process",
-        "@bedrock//bedrock/testonly:files",
-        "@bedrock//bedrock/testonly:process",
         "@absl//absl/base:nullability",
         "@absl//absl/cleanup",
         "@absl//absl/log",
@@ -37,6 +30,13 @@ cc_library(
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/time",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//bedrock/testonly:process",
+        "@bedrock//test/qemu:guest",
     ],
 )
 
@@ -50,16 +50,6 @@ qemu_cc_test(
     fs = LOOPBACK,
     deps = [
         ":daemon_mount",
-        "@bedrock//test/qemu:guest",
-        "@bedrock//bedrock:backing_syscalls",
-        "@bedrock//bedrock:ret_check",
-        "@bedrock//bedrock:span_of",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock:syscalls_process",
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
-        "@bedrock//bedrock/testonly:process",
         "@absl//absl/base:log_severity",
         "@absl//absl/cleanup",
         "@absl//absl/log:scoped_mock_log",
@@ -69,13 +59,23 @@ qemu_cc_test(
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/time",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:ret_check",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//bedrock/testonly:process",
+        "@bedrock//test/qemu:guest",
         "@googletest//:gtest_main",
     ],
 )
 
 stripped(
     name = "pjdfstest_stripped",
-    src = "@pjdfstest//:pjdfstest",
+    src = "@pjdfstest",
     out = "stripped_pjdfstest/pjdfstest",
     visibility = ["//visibility:public"],
 )
@@ -100,12 +100,12 @@ cc_library(
     srcs = ["guest/sibylfs_accounts.cc"],
     hdrs = ["guest/sibylfs_accounts.h"],
     deps = [
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/status",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock/testonly:files",
     ],
 )
 
@@ -117,10 +117,6 @@ cc_library(
     visibility = ["//visibility:public"],
     deps = [
         ":sibylfs_accounts_lib",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:subprocess",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/algorithm:container",
         "@absl//absl/container:btree",
         "@absl//absl/status",
@@ -128,6 +124,10 @@ cc_library(
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:files",
     ],
 )
 
@@ -145,9 +145,9 @@ cc_binary(
     visibility = ["//visibility:public"],
     deps = [
         ":sibylfs_accounts_lib",
-        "@bedrock//bedrock:span_of",
         "@absl//absl/status",
         "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:span_of",
     ],
 )
 
@@ -177,16 +177,16 @@ cc_library(
     name = "kernel_facts_btrfs_drop_caches_lib",
     testonly = 1,
     srcs = ["guest/kernel_facts_btrfs_drop_caches_test.cc"],
-    alwayslink = True,
     deps = [
-        "@bedrock//test/qemu:guest",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/strings",
         "@bedrock//bedrock:backing_syscalls",
         "@bedrock//bedrock:syscalls",
         "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@absl//absl/status:status_matchers",
-        "@absl//absl/strings",
+        "@bedrock//test/qemu:guest",
         "@googletest//:gtest",
     ],
+    alwayslink = True,
 )
 
 kernel_facts_test(
@@ -255,14 +255,14 @@ cc_library(
     hdrs = ["guest/nfs_server.h"],
     visibility = ["//visibility:public"],
     deps = [
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
         "@bedrock//bedrock:ret_check",
         "@bedrock//bedrock:status",
         "@bedrock//bedrock:subprocess",
         "@bedrock//bedrock/testonly:files",
         "@bedrock//bedrock/testonly:process",
-        "@absl//absl/status:status_macros",
-        "@absl//absl/status:statusor",
-        "@absl//absl/strings",
     ],
 )
 
@@ -294,20 +294,20 @@ cc_library(
 # the same setup and serving helpers and checks resources before teardown.
 wrapped_qemu_cc_test(
     name = "cthon04_failure_test",
-    wrappers = "suite",  # the one unfiltered target runs every scenario
     size = "small",
     srcs = ["guest/cthon04_failure_test.cc"],
     disks = [("vdb", "ext4", "64M")],
-    mem = 320,  # same Debian userland and server as the cells below
-    modules = CTHON04_MODULES["nfs4"],
-    rootfs = "//third_party/debian:rootfs_cthon04",
     linkopts = ["-Wl,--wrap=" + call for call in [
         "fork",
         "write",
         "poll",
         "read",
     ]],
+    mem = 320,  # same Debian userland and server as the cells below
+    modules = CTHON04_MODULES["nfs4"],
+    rootfs = "//third_party/debian:rootfs_cthon04",
     tables = TABLES,
+    wrappers = "suite",  # the one unfiltered target runs every scenario
     deps = CTHON04_TEST_DEPS + [
         ":cthon04_fixture",
         "@bedrock//bedrock/testonly:wrapper_calls",
@@ -319,8 +319,8 @@ wrapped_qemu_cc_test(
 cc_library(
     name = "kernel_facts_nfs_stack",
     testonly = 1,
-    visibility = ["//visibility:public"],
     hdrs = ["guest/kernel_facts_nfs.h"],
+    visibility = ["//visibility:public"],
     deps = CTHON04_TEST_DEPS + [
         ":cthon04_fixture",
         "@absl//absl/container:btree",
@@ -337,14 +337,14 @@ qemu_cc_test(
     disks = [("vdb", "ext4", "64M")],
     mem = 320,
     deps = [
-        "@bedrock//test/qemu:guest",
         ":sibylfs",
-        "@bedrock//bedrock:subprocess",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/status",
         "@absl//absl/status:status_matchers",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:guest",
         "@googletest//:gtest_main",
     ],
 )
@@ -366,7 +366,11 @@ cc_test(
         "PJDFSTEST_CHECKS": "$(location guest/pjdfstest.checks)",
         "PJDFSTEST_LISTS": " ".join([
             "$(location guest/pjdfstest.%s.backing_failures)" % fstype
-            for fstype in ["ext4", "xfs", "btrfs"]
+            for fstype in [
+                "ext4",
+                "xfs",
+                "btrfs",
+            ]
         ]),
         "PJDFSTEST_SHARDS": " ".join([
             "rename",
@@ -381,12 +385,12 @@ cc_test(
     target_compatible_with = HOST_ONLY_COMPATIBLE,
     deps = [
         ":pjdfstest",
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
-        "@bedrock//test/qemu:test_environment_value",
         "@absl//absl/algorithm:container",
         "@absl//absl/container:btree",
         "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:test_environment_value",
         "@googletest//:gtest_main",
     ],
 )
@@ -407,15 +411,15 @@ cc_library(
     hdrs = ["guest/pjdfstest.h"],
     visibility = ["//visibility:public"],
     deps = [
-        "@bedrock//test/qemu:spawn",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/algorithm:container",
         "@absl//absl/container:btree",
         "@absl//absl/status",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:spawn",
         "@re2",
     ],
 )
@@ -430,13 +434,13 @@ cc_test(
     target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
     deps = [
         ":pjdfstest",
-        "@bedrock//test/qemu:test_environment_value",
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/status",
         "@absl//absl/status:status_matchers",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:test_environment_value",
         "@googletest//:gtest_main",
     ],
 )
@@ -470,15 +474,15 @@ cc_library(
     visibility = ["//visibility:public"],
     deps = [
         ":ltp_case_name",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:subprocess",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/container:btree",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:files",
     ],
 )
 
@@ -492,13 +496,13 @@ cc_test(
     target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
     deps = [
         ":ltp",
-        "@bedrock//test/qemu:test_environment_value",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/status",
         "@absl//absl/status:status_matchers",
         "@absl//absl/strings",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:test_environment_value",
         "@googletest//:gtest_main",
     ],
 )
@@ -508,13 +512,13 @@ cc_test(
 cc_library(
     name = "exported_handle",
     testonly = 1,
-    visibility = ["//visibility:public"],
     hdrs = ["guest/exported_handle.h"],
+    visibility = ["//visibility:public"],
     deps = [
-        "@bedrock//bedrock:backing_syscalls",
         "@absl//absl/status",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:statusor",
+        "@bedrock//bedrock:backing_syscalls",
     ],
 )
 
@@ -532,6 +536,12 @@ cc_library(
     hdrs = ["guest_rootfs.h"],
     target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
     deps = [
+        "@absl//absl/container:btree",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
         "@bedrock//bedrock:backing_syscalls",
         "@bedrock//bedrock:status",
         "@bedrock//bedrock:subprocess",
@@ -539,33 +549,27 @@ cc_library(
         "@bedrock//bedrock/testonly:files",
         "@bedrock//third_party/debian:rootfs_tree",
         "@bedrock//third_party/debian:tar_entries",
-        "@absl//absl/container:btree",
-        "@absl//absl/status",
-        "@absl//absl/status:status_macros",
-        "@absl//absl/status:statusor",
-        "@absl//absl/strings",
-        "@absl//absl/strings:str_format",
     ],
 )
 
 cc_binary(
     name = "mkguest_rootfs",
     testonly = 1,
-    visibility = ["//visibility:public"],
     srcs = ["mkguest_rootfs_main.cc"],
     target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
+    visibility = ["//visibility:public"],
     deps = [
         ":guest_rootfs",
-        "@bedrock//bedrock:span_of",
-        "@bedrock//bedrock:status",
-        "@bedrock//third_party/debian:mkrootfs_lib",
-        "@bedrock//third_party/debian:rootfs_tree",
         "@absl//absl/base:nullability",
         "@absl//absl/container:btree",
         "@absl//absl/status",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:statusor",
         "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@bedrock//third_party/debian:mkrootfs_lib",
+        "@bedrock//third_party/debian:rootfs_tree",
     ],
 )
 
@@ -585,16 +589,16 @@ cc_test(
     target_compatible_with = HOST_ONLY_COMPATIBLE,
     deps = [
         ":guest_rootfs",
+        "@absl//absl/status",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
         "@bedrock//bedrock:backing_syscalls",
         "@bedrock//bedrock:syscalls",
         "@bedrock//bedrock/testonly:assert_ok_and_assign",
         "@bedrock//third_party/debian:rootfs_tree",
         "@bedrock//third_party/debian:tar_entries",
         "@bedrock//tools:script_test",
-        "@absl//absl/status",
-        "@absl//absl/status:status_matchers",
-        "@absl//absl/strings",
-        "@absl//absl/strings:str_format",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -603,34 +607,30 @@ cc_test(
 # xfstests on any file system (guest/xfstests.h).
 cc_library(
     name = "xfstests_lists_lib",
-    visibility = ["//visibility:public"],
     testonly = True,
     srcs = ["guest/xfstests_lists.cc"],
     hdrs = ["guest/xfstests_lists.h"],
+    visibility = ["//visibility:public"],
     deps = [
-        "@bedrock//bedrock:status",
         "@absl//absl/algorithm:container",
         "@absl//absl/container:btree",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
         "@absl//absl/types:span",
+        "@bedrock//bedrock:status",
         "@re2",
     ],
 )
 
 cc_library(
     name = "xfstests",
-    visibility = ["//visibility:public"],
     testonly = True,
     srcs = ["guest/xfstests.cc"],
     hdrs = ["guest/xfstests.h"],
+    visibility = ["//visibility:public"],
     deps = [
         ":xfstests_lists_lib",
-        "@bedrock//bedrock:backing_syscalls",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:subprocess",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/algorithm:container",
         "@absl//absl/functional:any_invocable",
         "@absl//absl/functional:function_ref",
@@ -639,6 +639,10 @@ cc_library(
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:subprocess",
+        "@bedrock//bedrock/testonly:files",
     ],
 )
 
@@ -662,19 +666,19 @@ cc_binary(
     testonly = True,
     srcs = ["guest/fake_xfstests_check_main.cc"],
     deps = [
-        "@bedrock//bedrock:backing_syscalls",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//test/qemu:environment_of_this_process",
-        "@bedrock//bedrock:span_of",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:syscalls_process",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/base:nullability",
         "@absl//absl/container:btree",
         "@absl//absl/status",
         "@absl//absl/status:status_macros",
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:environment_of_this_process",
     ],
 )
 
@@ -687,20 +691,20 @@ cc_test(
     env = {"FAKE_CHECK": "$(rootpath :fake_xfstests_check)"},
     target_compatible_with = HOST_ONLY_CC_COMPATIBLE,
     deps = [
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//test/qemu:environment",
-        "@bedrock//test/qemu:test_environment_value",
         ":xfstests",
         ":xfstests_lists_lib",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:syscalls_process",
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock:backing_syscalls",
-        "@bedrock//bedrock/testonly:files",
         "@absl//absl/status",
         "@absl//absl/status:status_matchers",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:environment",
+        "@bedrock//test/qemu:test_environment_value",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -719,19 +723,19 @@ qemu_cc_test(
     mem = 256,
     rootfs = ":xfstests_rootfs",
     deps = [
-        "@bedrock//test/qemu:guest",
-        "@bedrock//test/qemu:rootfs_image",
-        "@bedrock//bedrock:backing_syscalls",
         ":xfstests",
         ":xfstests_lists_lib",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
-        "@bedrock//bedrock/testonly:process",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:status_matchers",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock:backing_syscalls",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//bedrock/testonly:process",
+        "@bedrock//test/qemu:guest",
+        "@bedrock//test/qemu:rootfs_image",
         "@googletest//:gtest_main",
     ],
 )
