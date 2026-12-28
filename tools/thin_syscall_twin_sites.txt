@@ -1,2 +1,3 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# shrink-only: bar-count
 # The descriptors of the harness itself, not those of a file system under test.
