@@ -1,19 +1,113 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 load("@bedrock//tools:style_checks.bzl", "style_findings_here")
+load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//test/qemu:tables.bzl", "TABLES")
 load(":suites.bzl", "loopback_suites")
 
-# For loopback_suites in another repository.
-exports_files(
-    [
-        "cthon04_test.cc",
-        "ltp_test.cc",
-        "pjdfstest_test.cc",
-        "sibylfs_test.cc",
-        "xfstests_test.cc",
-    ],
+# The tests that loopback_suites links in whichever repository calls it. They
+# are compiled here, because another repository's flags and style checks are for
+# its own files.
+cc_library(
+    name = "cthon04_test_lib",
+    testonly = 1,
+    srcs = ["cthon04_test.cc"],
     visibility = ["//visibility:public"],
+    deps = [
+        "//test/qemu:cthon04_fixture",
+        "//test/qemu:daemon_mount",
+        "//test/qemu:nfs_server",
+        "@absl//absl/base:nullability",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:statusor",
+        "@bedrock//bedrock/testonly:case_name",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "ltp_test_lib",
+    testonly = 1,
+    srcs = ["ltp_test.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//test/qemu:daemon_mount",
+        "//test/qemu:ltp",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//test/qemu:guest",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "pjdfstest_test_lib",
+    testonly = 1,
+    srcs = ["pjdfstest_test.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//test/qemu:daemon_mount",
+        "//test/qemu:pjdfstest",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:guest",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "sibylfs_test_lib",
+    testonly = 1,
+    srcs = ["sibylfs_test.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//test/qemu:daemon_mount",
+        "//test/qemu:sibylfs",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:guest",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "xfstests_test_lib",
+    testonly = 1,
+    srcs = ["xfstests_test.cc"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//test/qemu:daemon_mount",
+        "//test/qemu:xfstests",
+        "//test/qemu:xfstests_lists_lib",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//bedrock/testonly:process",
+        "@bedrock//test/qemu:guest",
+        "@bedrock//test/qemu:rootfs_image",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+    ],
+    alwayslink = True,
 )
 
 loopback_suites(
