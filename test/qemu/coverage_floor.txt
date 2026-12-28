@@ -1,0 +1,12 @@
+# What the tests run of test/qemu/ and third_party/pynfs/ (README.md,
+# "Submitting a change", has the command), which no change may lower. The program
+# that compares the report with it refuses that. The suites of examples/loopback
+# are left out: they run for long, and would measure little more.
+# shrink-only: no
+test/qemu/ lines 88.95 branches 80.47
+third_party/pynfs/ lines 92.83 branches 84.17
+# Their test runs in no instrumented build (HOST_ONLY_COMPATIBLE).
+unmeasured test/qemu/guest_rootfs.cc
+unmeasured test/qemu/mkguest_rootfs_main.cc
+# A program that the SibylFS suite starts in the guest: nothing takes its counts.
+unmeasured test/qemu/guest/sibylfs_accounts_main.cc
