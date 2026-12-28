@@ -2,3 +2,4 @@
 # PATH | REASON | CHECK | COUNT
 # shrink-only: bar-count
 test/qemu/guest/cthon04_failure_test.cc | a stand-in of the C library answers in errno | errno_outside_wrappers | 4
+third_party/xfstests/BUILD.bazel | it copies each header and library that xfstests needs | shell_in_rules | 1

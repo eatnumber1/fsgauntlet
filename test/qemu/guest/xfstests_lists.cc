@@ -59,7 +59,7 @@ absl::btree_map<std::string_view, std::string_view> ById(
   return by_id;
 }
 
-// Java's String.hashCode, in 32 bits: test/qemu/xfstests.bzl has it too.
+// Java's String.hashCode, in 32 bits: dircachefs's xfstests.bzl has it too.
 uint32_t NameHash(std::string_view id) {
   constexpr uint32_t kMultiplier = 31;
   uint32_t hash = 0;

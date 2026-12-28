@@ -408,7 +408,7 @@ absl::StatusOr<RootfsTree> SqliteTree(const SqliteInputs &inputs,
       stage.Copy("sqlite/testfixture", inputs.testfixture, kProgramMode));
   for (const std::string &path : inputs.tcl_library) {
     ASSIGN_OR_RETURN(std::string_view name, After(path, kTclLibraryMark));
-    // The library path that Tcl is built with (third_party/tcl/BUILD.tcl).
+    // The library path that Tcl is built with (dircachefs's BUILD.tcl).
     RETURN_IF_ERROR(
         stage.Copy(absl::StrCat("usr/lib/tcl8.6/", name), path, kDataMode));
   }

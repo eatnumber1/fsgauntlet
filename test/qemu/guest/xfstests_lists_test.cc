@@ -46,9 +46,9 @@ TEST(XfstestsInGroupTest, HasTheGroupsTestsButTheExcludedOnes) {
   EXPECT_THAT(XfstestsInGroup(kGroups, "001", {}), IsEmpty());
 }
 
-// The shards that Java's String.hashCode gives, which test/qemu/xfstests.bzl
-// computes too: of 23, generic/130 is in the first and generic/001 in the
-// sixth.
+// The shards that Java's String.hashCode gives, which dircachefs's
+// xfstests.bzl computes too: of 23, generic/130 is in the first and generic/001
+// in the sixth.
 TEST(XfstestsShardTest, IsAHashOfTheName) {
   std::vector<std::string> ids = {"generic/800", "generic/001", "generic/130",
                                   "generic/364"};

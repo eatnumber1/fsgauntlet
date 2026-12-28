@@ -211,8 +211,8 @@ kernel_facts_test(
 # The kernel modules of each mount kind beyond the defaults (fuse, ext4,
 # virtio_blk): nfsd and the NFSv4 client for nfs4 (nfs_test's list), and
 # for nfs3 the NFSv3 client and the kernel's lockd (NLM) on top of nfsd --
-# both built into our kernel (third_party/linux/required_options.txt lists
-# them).
+# both built into our kernel (@bedrock//third_party/linux:required_options.txt
+# lists them).
 CTHON04_MODULES = {
     "local": [],
     "nfs3": [

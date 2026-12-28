@@ -292,12 +292,11 @@ inline absl::Status EnterDebian() {
   return absl::OkStatus();
 }
 
-// Adds the user _rpc: the image has no /etc/passwd
-// (third_party/debian/ownership_test.cc). Both NFS cells failed in
-// rpc.nfsd without this line among other setup changes. The need for the
-// line is a hypothesis: no run isolates it. The file is
-// created, not appended to, so an image that gains one fails here rather
-// than losing its other users.
+// Adds the user _rpc: the image has no /etc/passwd. Both NFS cells
+// failed in rpc.nfsd without this line among other setup changes. The need for
+// the line is a hypothesis: no run isolates it. The file is created, not
+// appended to, so an image that gains one fails here rather than losing its
+// other users.
 inline absl::Status AddRpcUser() {
   // uid 100 and gid 65534 are what the image's rpcbind (Debian 1.2.6-6+b1)
   // gets on a fresh system: its postinst runs `adduser --system ... _rpc`,

@@ -7,8 +7,8 @@
 #include <sys/stat.h>
 
 // WIFEXITED, WEXITSTATUS, WIFSIGNALED and WTERMSIG: misc-include-cleaner
-// attributes the POSIX macros to this C header (docs/style.md, "A POSIX
-// macro").
+// attributes the POSIX macros to this C header
+// (docs/rules/style/posix-macro-includes.md).
 // NOLINTNEXTLINE(modernize-deprecated-headers): the macros are defined here.
 #include <stdlib.h>
 // include-cleaner attributes CLOCK_MONOTONIC to this header, not <ctime>.
@@ -167,8 +167,7 @@ absl::StatusOr<LtpResult> RunCase(const std::string &program,
 }
 
 // The verdict line of one case, and, for a failure, how it ended and the
-// tail of its output (examples copied from
-// docs/plan/notes/F1131/captures/ltp-guest-green-at-949f4039c.log):
+// tail of its output (examples copied from the log of a run):
 //
 //   ltp: fcntl05 pass 0.0
 //   ltp: fcntl18 fail 0.0
