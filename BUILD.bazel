@@ -3,11 +3,20 @@
 # For the notices of a release that links the harness.
 exports_files(["LICENSE"])
 
-# For //tools:pins_test.
+# For //tools:pins_test, and //docs/rules:agents.
 exports_files(
     [
         "MODULE.bazel",
         "test/other_module/MODULE.bazel",
     ],
-    visibility = ["//tools:__pkg__"],
+    visibility = [
+        "//docs/rules:__pkg__",
+        "//tools:__pkg__",
+    ],
+)
+
+# For //docs/rules:agents.
+exports_files(
+    ["AGENTS.md"],
+    visibility = ["//docs/rules:__pkg__"],
 )
