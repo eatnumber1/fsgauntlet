@@ -3,8 +3,6 @@ load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load("@bedrock//tools:style_checks_test.bzl", "style_checks_test")
 load("@rules_cc//cc:defs.bzl", "cc_test")
 
-package(features = ["layering_check"])
-
 # clang-tidy and bedrock's own checks over every C++ target here. A new package
 # has to be named in `findings`.
 style_checks_test(

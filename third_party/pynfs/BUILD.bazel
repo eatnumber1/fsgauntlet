@@ -95,6 +95,7 @@ cc_test(
         "@absl//absl/strings",
         "@absl//absl/time",
         "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -114,6 +115,7 @@ qemu_cc_test(
         "@bedrock//bedrock:status",
         "@bedrock//bedrock:syscalls",
         "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )

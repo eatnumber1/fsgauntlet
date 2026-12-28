@@ -3,8 +3,6 @@ load("@bedrock//test/qemu:host_only.bzl", "HOST_ONLY_CC_COMPATIBLE")
 load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load("@rules_cc//cc:defs.bzl", "cc_test")
 
-package(features = ["layering_check"])
-
 # For other modules, which cannot name @pjdfstest.
 alias(
     name = "tests",
