@@ -11,6 +11,7 @@
 #include "absl/base/nullability.h"
 #include "absl/status/status_macros.h"
 #include "absl/status/statusor.h"
+#include "bedrock/testonly/case_name.h"
 #include "gtest/gtest.h"
 #include "test/qemu/guest/daemon_mount.h"
 #include "test/qemu/guest/nfs_server.h"
@@ -21,7 +22,11 @@ namespace {
 using ::dcfs::DaemonMount;
 using ::dcfs::NfsVersion;
 
-class LoopbackCthon04Test : public dcfs::Cthon04Test {
+// The NFS version of a mount, or none for a local one.
+using MountCase = bedrock::NamedInput<std::optional<NfsVersion>>;
+
+class LoopbackCthon04Test : public dcfs::Cthon04Test,
+                            public testing::WithParamInterface<MountCase> {
  protected:
   absl::StatusOr<std::unique_ptr<DaemonMount> absl_nonnull> StartFileSystem(
       const std::string &source, const std::string &mount) const override {
@@ -33,16 +38,17 @@ class LoopbackCthon04Test : public dcfs::Cthon04Test {
   }
 };
 
+// NOLINTNEXTLINE(misc-override-with-different-visibility): gtest macro code
+TEST_P(LoopbackCthon04Test, Tlock1Passes) { RunCell(1, GetParam().input); }
+
 // A guest runs one of these, as the Debian image is set up once.
-TEST_F(LoopbackCthon04Test, Tlock1PassesLocally) { RunCell(1, std::nullopt); }
-
-TEST_F(LoopbackCthon04Test, Tlock1PassesOverNfs3) {
-  RunCell(1, NfsVersion::kV3);
-}
-
-TEST_F(LoopbackCthon04Test, Tlock1PassesOverNfs4) {
-  RunCell(1, NfsVersion::kV4);
-}
+// NOLINTNEXTLINE(modernize-type-traits): gtest macro expansion.
+INSTANTIATE_TEST_SUITE_P(Mounts, LoopbackCthon04Test,
+                         testing::Values(MountCase{"Locally", std::nullopt},
+                                         MountCase{"OverNfs3", NfsVersion::kV3},
+                                         MountCase{"OverNfs4",
+                                                   NfsVersion::kV4}),
+                         bedrock::CaseName());
 
 }  // namespace
 }  // namespace loopback
