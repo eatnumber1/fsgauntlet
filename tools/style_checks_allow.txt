@@ -10,3 +10,85 @@ test/qemu/guest/cthon04_test.h|Start|failure_dropped|1
 test/qemu/guest/daemon_mount.cc|DaemonMount::Spawn|failure_dropped|2
 test/qemu/guest/daemon_mount_test.cc|Reply|pointer_without_nullability|1
 test/qemu/guest/daemon_mount_test.cc|StatTopmostRootAsksTheServer|failure_dropped|3
+third_party/pynfs/pynfs_file_test.cc|Result|modernize-use-designated-initializers|1
+third_party/pynfs/pynfs_file_test.cc|TEST|cppcoreguidelines-avoid-magic-numbers|2
+third_party/pynfs/pynfs_parser_test.cc|Result|modernize-use-designated-initializers|1
+third_party/pynfs/pynfs_runner.cc|<file scope>|bedrock-constant-comment|1
+third_party/pynfs/pynfs_runner.cc|<file scope>|modernize-deprecated-headers|1
+third_party/pynfs/pynfs_runner.cc|<file scope>|modernize-use-designated-initializers|2
+third_party/pynfs/pynfs_runner.cc|Daemon::SignalAndReap|misc-include-cleaner|1
+third_party/pynfs/pynfs_runner.cc|Daemon::Start|failure_dropped|1
+third_party/pynfs/pynfs_runner.cc|DumpDaemonLogs|cert-err33-c|1
+third_party/pynfs/pynfs_runner.cc|Log|cert-err33-c|1
+third_party/pynfs/pynfs_runner.cc|RunDifferentialTest|modernize-use-designated-initializers|1
+third_party/pynfs/pynfs_runner.cc|RunnerMain|cert-err33-c|1
+third_party/pynfs/pynfs_runner.cc|SearchPath|char_pointer_string|1
+third_party/pynfs/pynfs_runner.cc|SearchPath|concurrency-mt-unsafe|1
+third_party/pynfs/pynfs_runner.cc|SplitRequest|modernize-use-designated-initializers|1
+third_party/pynfs/pynfs_runner.cc|StartKnfsd|modernize-use-designated-initializers|1
+third_party/pynfs/pynfs_runner.cc|StopDcfs|status_uninitialized|1
+third_party/pynfs/pynfs_runner.cc|Touched|readability-simplify-boolean-expr|1
+third_party/pynfs/pynfs_runner.cc|main|pointer_without_nullability|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|<file scope>|char_pointer_string|12
+third_party/pynfs/pynfs_runner_cleanup_test.cc|<file scope>|pointer_without_nullability|16
+third_party/pynfs/pynfs_runner_cleanup_test.cc|INSTANTIATE_TEST_SUITE_P|modernize-type-traits|3
+third_party/pynfs/pynfs_runner_cleanup_test.cc|ReadBack|dcfs_qualified_inside_dcfs|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|ReadBack|raw_syscall|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|RunRunner|cert-err33-c|2
+third_party/pynfs/pynfs_runner_cleanup_test.cc|RunRunner|char_pointer_string|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|RunRunner|failure_dropped|4
+third_party/pynfs/pynfs_runner_cleanup_test.cc|RunRunner|modernize-use-designated-initializers|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|RunRunner|raw_syscall|10
+third_party/pynfs/pynfs_runner_cleanup_test.cc|SetResults|misc-include-cleaner|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|TEST_P|misc-override-with-different-visibility|3
+third_party/pynfs/pynfs_runner_cleanup_test.cc|TEST|const_local_value|4
+third_party/pynfs/pynfs_runner_cleanup_test.cc|TEST|cppcoreguidelines-avoid-magic-numbers|4
+third_party/pynfs/pynfs_runner_cleanup_test.cc|TEST|google-readability-braces-around-statements|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|TEST|iterator_pair_algorithm|2
+third_party/pynfs/pynfs_runner_cleanup_test.cc|TextFile|failure_dropped|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|TextFile|raw_syscall|3
+third_party/pynfs/pynfs_runner_cleanup_test.cc|WrapPidfdOpen|misc-include-cleaner|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|WrapPidfdOpen|raw_fd_access|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|WrapPidfdSignal|raw_fd_access|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|WrapRunCommand|const_local_value|2
+third_party/pynfs/pynfs_runner_cleanup_test.cc|WrapRunProgram|cppcoreguidelines-avoid-magic-numbers|4
+third_party/pynfs/pynfs_runner_cleanup_test.cc|WrapRunProgram|misc-include-cleaner|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_fork|const_local_value|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_main|char_pointer_string|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_main|pointer_without_nullability|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_mkdir|char_pointer_string|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_mkdir|pointer_without_nullability|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_open64|char_pointer_string|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_open64|pointer_without_nullability|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_openat64|char_pointer_string|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_openat64|pointer_without_nullability|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_rmdir|char_pointer_string|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_rmdir|pointer_without_nullability|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_stat64|char_pointer_string|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_stat64|cppcoreguidelines-avoid-magic-numbers|1
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_stat64|pointer_without_nullability|2
+third_party/pynfs/pynfs_runner_cleanup_test.cc|__wrap_waitpid|pointer_without_nullability|1
+third_party/pynfs/pynfs_tests.cc|ParsePynfsBaseline|cppcoreguidelines-avoid-magic-numbers|5
+third_party/pynfs/pynfs_tests.cc|ParsePynfsBaseline|modernize-use-designated-initializers|1
+third_party/pynfs/pynfs_tests.cc|ParsePynfsResults|cppcoreguidelines-avoid-magic-numbers|3
+third_party/pynfs/pynfs_tests.cc|ParsePynfsResults|modernize-use-designated-initializers|2
+third_party/pynfs/pynfs_tests.h|struct PynfsOutcome {|cppcoreguidelines-pro-type-member-init|1
+third_party/xfstests/shim/xfs/xfs.h|<file scope>|bedrock-macro-definition|1
+third_party/xfstests/shim/xfs/xfs.h|<file scope>|misc-include-cleaner|4
+third_party/xfstests/shim/xfs/xfs.h|<file scope>|modernize-deprecated-headers|2
+third_party/xfstests/shim/xfs/xfs.h|<file scope>|modernize-use-using|2
+third_party/xfstests/shim/xfs/xfs.h|<file scope>|readability-identifier-naming|3
+third_party/xfstests/shim/xfs/xfs.h|xfsctl|char_pointer_string|1
+third_party/xfstests/shim/xfs/xfs.h|xfsctl|function_names|1
+third_party/xfstests/shim/xfs/xfs.h|xfsctl|google-readability-casting|1
+third_party/xfstests/shim/xfs/xfs.h|xfsctl|google-runtime-int|1
+third_party/xfstests/shim/xfs/xfs.h|xfsctl|modernize-avoid-c-style-cast|1
+third_party/xfstests/shim/xfs/xfs.h|xfsctl|pointer_without_nullability|2
+third_party/xfstests/shim/xfs/xfs.h|xfsctl|raw_syscall|1
+third_party/xfstests/shim/xfs/xqm.h|<file scope>|bedrock-macro-definition|6
+third_party/xfstests/shim/xfs/xqm.h|<file scope>|misc-include-cleaner|1
+third_party/xfstests/shim/xfs/xqm.h|<file scope>|readability-identifier-naming|6
+third_party/pynfs/pynfs_runner.cc|Compare|readability-function-cognitive-complexity|34
+third_party/pynfs/pynfs_runner.cc|Judge|readability-function-cognitive-complexity|19
+third_party/pynfs/pynfs_runner_cleanup_test.cc|WrapRunProgram|readability-function-cognitive-complexity|16
+third_party/pynfs/pynfs_tests.cc|ParsePynfsBaseline|readability-function-cognitive-complexity|18

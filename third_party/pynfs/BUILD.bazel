@@ -2,6 +2,7 @@
 
 load("@bedrock//test/qemu:host_only.bzl", "HOST_ONLY_CC_COMPATIBLE")
 load("@bedrock//test/qemu:wrapper_calls.bzl", "wrapped_qemu_cc_test")
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 load("//test/qemu:qemu_cc_test.bzl", "qemu_cc_test")
 load("//test/qemu:tables.bzl", "TABLES")
@@ -198,3 +199,5 @@ test_suite(
         if name.endswith("_test_6_12") or name.endswith("_test_latest")
     ],
 )
+
+style_findings_here()

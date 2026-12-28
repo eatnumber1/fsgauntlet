@@ -1,3 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # shrink-only: bar-count
 # The descriptors of the harness itself, not those of a file system under test.
+third_party/pynfs/pynfs_file_test.cc|WriteFile|thin_syscall_twin|1
+third_party/pynfs/pynfs_runner.cc|NameCounterRate|thin_syscall_twin|1
