@@ -238,6 +238,10 @@ qemu_cc_test(
     dcfs = True,
     disks = [("vdb", "ext4", "2G")],
     fs = LOOPBACK,
+    # Up to two daemons, each with its quarantine, beside the test's programs:
+    # at 3072 MiB on 2026-12-27 the shards had a peak_used of 601 to 1430 MiB,
+    # reclaim_scans=0, and (1430 + 78 MiB kernel reservation) x 1.5 is 2262.
+    asan_mem = 2304,
     mem = 1024,
     modules = [
         "loop",

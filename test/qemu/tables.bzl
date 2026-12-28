@@ -29,7 +29,7 @@ TABLES = guest_tables(
         "//test/qemu:kernel_facts_btrfs_drop_caches_test_latest": ("short", 5, 4, 4.9, "2026-12-21", "plain"),
         "//test/qemu:nfs_server_test": ("short", 99, 3.8, 13.1, "2026-12-19", "plain"),
         "//test/qemu:sibylfs_selftest_test": ("short", 165, 5.3, 17, "2026-12-19", "plain"),
-        "//test/qemu:xfstests_image_test": ("short", 1, 11.6, 11.6, "2026-12-26", "plain"),
+        "//test/qemu:xfstests_image_test": ("moderate", 3, 22.7, 23.3, "2026-12-28", "asan"),
         "//third_party/pynfs:pynfs_file_test": ("short", 101, 3.8, 9.5, "2026-12-19", "plain"),
         "//third_party/pynfs:pynfs_runner_cleanup_test": ("short", 103, 4.4, 13.6, "2026-12-19", "plain"),
     },

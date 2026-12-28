@@ -7,7 +7,7 @@ file system (the `xfstests_*` QEMU tests, "The runtime" below).
 Why (steps 11.2b and 12.14): `fsstress` (random concurrent namespace and data operations) and `fsx`
 (data, size and mmap correctness) are the standard file system stress tools;
 the `stress_*` QEMU tests run them against dcfs and compare the cache with the
-backing file system afterwards (`test/qemu/guest/stress.sh`, plan step 11.2b).
+backing file system afterwards (`test/qemu/guest/stress_test.cc`, plan step 11.2b).
 `replay-log` (from `src/log-writes/`) replays a dm-log-writes log onto a
 device; `sqlite_durability_test` uses it to bring its replay device to each
 FLUSH of the cache disk's log (`test/qemu/guest/sqlite_durability.sh`, plan
@@ -31,7 +31,7 @@ What is here:
   result of an `aread` or `awrite` as `(res=N)` in its brackets, as the
   io_uring operations do (a failed libaio operation has a negative `res` and
   a `res2` of 0, so the number it printed read as success;
-  `guest/stress_lib.sh` takes the errno from `res`); and generic/417 waits
+  `guest/stress_checks.cc` takes the errno from `res`); and generic/417 waits
   for `src/multi_open_unlink` to say (its new `-r`: "ready" on stdout, read
   through a FIFO) that all its files are created and unlinked before it shuts
   the filesystem down, not a fixed three seconds, which a slow run outlasted:
@@ -90,8 +90,9 @@ image (`qemu_test`'s `rootfs`). Every part comes through Bazel:
   and `lsattr`, bc, perl, fio, xfsprogs (`xfs_io` and the `mkfs`/`xfs_db`
   family), btrfs-progs and the libraries they link. They are listed by name,
   not resolved with their dependencies, because `xfsprogs-extra` depends on
-  python3 (24 MB, for `xfs_scrub_all`); `//test/qemu:xfstests_runtime_test`
-  checks that every library the programs need is in the list;
+  python3 (24 MB, for `xfs_scrub_all`);
+  `@bedrock//third_party/debian:xfstests_tree_test` checks that every
+  library the programs need is in the list;
 - **xfstests' own files** from the `@xfstests` pin: `check`, `common/`,
   `tests/generic/` (with the `group.list` that `tools/mkgroupfile` would write,
   made from each test's `_begin_fstest` line), the scripts of `src/`, and the
@@ -206,13 +207,13 @@ Declared in `MODULE.bazel` (`http_archive` `xfstests`).
    fix the hunks that no longer apply (each says why it exists), and check
    whether upstream fixed what a hunk works around (`_fs_type` for fuse
    subtypes, `check`'s OOM score writes).
-5. Build with `bazel build @xfstests//:all` (it includes `:replay-log`); a new tag may need more `HAVE_*`
-   in `BUILD.xfstests`'s `config.h`, more declarations in the shim headers,
-   and new programs in `src/Makefile` (compare its TARGETS and LINUX_TARGETS
-   with `helpers.bzl`: add the ones that need nothing beyond libc, say in the
-   README's table what the others cost).
+5. Build with `bazel build @xfstests//:all` (it includes `:replay-log`); a
+   new tag may need more `HAVE_*` in `BUILD.xfstests`'s `config.h`, more
+   declarations in the shim headers, and new programs in `src/Makefile` (compare
+   its TARGETS and LINUX_TARGETS with `helpers.bzl`: add the ones that need
+   nothing beyond libc, say in the README's table what the others cost).
 6. Run `//test/qemu:stress_short_test_ext4`
-   (the set of features fsx disables in `guest/stress.sh` may change),
+   (the set of features fsx disables in `guest/stress_test.cc` may change),
    `//test/qemu:sqlite_durability_test` (replay-log's options) and the three
    xfstests suites
    (`xfstests_test_ext4`, `_xfs`, `_btrfs`). New tests change what runs: the
