@@ -9,8 +9,6 @@ load("//test/qemu:tables.bzl", "TABLES")
 load("//third_party/pynfs:pynfs_test.bzl", "pynfs_guest_tests", "pynfs_rootfs")
 load(":filesystem.bzl", "LOOPBACK")
 
-package(features = ["layering_check"])
-
 # testonly: an example to read and to test, which no dcfs package ships.
 cc_binary(
     name = "loopback",

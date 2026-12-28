@@ -69,6 +69,7 @@ qemu_cc_test(
         "@bedrock//bedrock/testonly:files",
         "@bedrock//bedrock/testonly:process",
         "@bedrock//test/qemu:guest",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -165,6 +166,7 @@ cc_test(
         "@absl//absl/status:status_matchers",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -276,6 +278,7 @@ qemu_cc_test(
         ":nfs_server",
         "@absl//absl/status",
         "@absl//absl/status:status_matchers",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -287,7 +290,7 @@ cc_library(
     srcs = ["guest/cthon04_fixture.cc"],
     hdrs = ["guest/cthon04_test.h"],
     visibility = ["//visibility:public"],
-    deps = CTHON04_TEST_DEPS,
+    deps = CTHON04_TEST_DEPS + ["@googletest//:gtest"],
 )
 
 # A separate binary keeps link-time faults out of the lock cells. It uses
@@ -311,6 +314,7 @@ wrapped_qemu_cc_test(
     deps = CTHON04_TEST_DEPS + [
         ":cthon04_fixture",
         "@bedrock//bedrock/testonly:wrapper_calls",
+        "@googletest//:gtest",
     ],
 )
 
@@ -345,6 +349,7 @@ qemu_cc_test(
         "@bedrock//bedrock:subprocess",
         "@bedrock//bedrock/testonly:files",
         "@bedrock//test/qemu:guest",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -391,6 +396,7 @@ cc_test(
         "@bedrock//bedrock/testonly:assert_ok_and_assign",
         "@bedrock//bedrock/testonly:files",
         "@bedrock//test/qemu:test_environment_value",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -441,6 +447,7 @@ cc_test(
         "@bedrock//bedrock/testonly:assert_ok_and_assign",
         "@bedrock//bedrock/testonly:files",
         "@bedrock//test/qemu:test_environment_value",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -503,6 +510,7 @@ cc_test(
         "@bedrock//bedrock/testonly:assert_ok_and_assign",
         "@bedrock//bedrock/testonly:files",
         "@bedrock//test/qemu:test_environment_value",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -639,6 +647,7 @@ cc_library(
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
+        "@absl//absl/types:span",
         "@bedrock//bedrock:backing_syscalls",
         "@bedrock//bedrock:status",
         "@bedrock//bedrock:subprocess",
@@ -656,6 +665,7 @@ cc_test(
         ":xfstests_lists_lib",
         "@absl//absl/status",
         "@absl//absl/status:status_matchers",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
@@ -736,6 +746,7 @@ qemu_cc_test(
         "@bedrock//bedrock/testonly:process",
         "@bedrock//test/qemu:guest",
         "@bedrock//test/qemu:rootfs_image",
+        "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
 )
