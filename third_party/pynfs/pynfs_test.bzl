@@ -18,6 +18,7 @@ load("@bedrock//test/qemu:qemu_test.bzl", "qemu_test")
 # fully static.)
 _COMPATIBLE = select({
     own("@bedrock//tools/build_settings:asan_build"): [own("@platforms//:incompatible")],
+    own("@bedrock//tools/build_settings:tsan_build"): [own("@platforms//:incompatible")],
     own("@bedrock//tools/build_settings:ubsan_build"): [own("@platforms//:incompatible")],
     own("@bedrock//tools/build_settings:msan_build"): [own("@platforms//:incompatible")],
     "//conditions:default": [],
