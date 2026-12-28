@@ -138,7 +138,7 @@ def loopback_suites(program, lists, tables):
             size = "small",
             srcs = [own("//examples/loopback:cthon04_test.cc")],
             args = [
-                "--gtest_filter=LoopbackCthon04Test.Tlock1Passes" + cell,
+                "--gtest_filter=Mounts/LoopbackCthon04Test.Tlock1Passes/" + cell,
                 "--gtest_fail_if_no_test_selected",
             ],
             dcfs = True,
@@ -154,6 +154,7 @@ def loopback_suites(program, lists, tables):
                 own("@absl//absl/base:nullability"),
                 own("@absl//absl/status:status_macros"),
                 own("@absl//absl/status:statusor"),
+                own("@bedrock//bedrock/testonly:case_name"),
                 own("@googletest//:gtest"),
                 own("@googletest//:gtest_main"),
             ],
