@@ -34,6 +34,7 @@ class LoopbackPjdfstestTest : public testing::TestWithParam<std::string_view> {
 
 // NOLINTNEXTLINE(misc-override-with-different-visibility): gtest macro code
 TEST_P(LoopbackPjdfstestTest, OnlyTheListedChecksFail) {
+  ASSERT_THAT(dcfs::TurnOnFuseRing(), IsOk());
   std::string source = absl::StrCat(dcfs::TestTmp(), "/source");
   std::string mount = absl::StrCat(dcfs::TestTmp(), "/mount");
   ASSERT_THAT(dcfs::Mkdir(source), IsOk());

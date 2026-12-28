@@ -27,11 +27,11 @@ qemu_cc_test(
 # pynfs's locking groups against it, exported over NFSv4.
 pynfs_rootfs(
     name = "rootfs_pynfs",
-    filesystem = "@fsgauntlet//examples/loopback",
+    filesystem = "@fusewire//examples/loopback",
 )
 
 pynfs_guest_tests(
-    cmdline = "dcfs_pynfs_daemon=/opt/pynfs/loopback",
+    cmdline = "dcfs_pynfs_daemon=/opt/pynfs/loopback fuse.enable_uring=1",
     guest_binary = "/opt/pynfs/runner",
     rootfs = ":rootfs_pynfs",
     tables = TABLES,

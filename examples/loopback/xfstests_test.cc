@@ -20,6 +20,7 @@
 #include "bedrock/testonly/process.h"
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "test/qemu/guest/daemon_mount.h"
 #include "test/qemu/guest/guest.h"
 #include "test/qemu/guest/rootfs_image.h"
 #include "test/qemu/guest/xfstests_lists.h"
@@ -56,6 +57,7 @@ absl::Status NewScratch() {
 class LoopbackXfstestsTest : public testing::TestWithParam<int> {
  protected:
   void SetUp() override {
+    ASSERT_THAT(dcfs::TurnOnFuseRing(), IsOk());
     ASSERT_THAT(dcfs::MountRootfsImage(kImage), IsOk());
     ASSERT_THAT(RunCommand({"/bin/cp", Data("loopback"),
                             InImage("/sbin/mount.fuse.loopback")}),

@@ -8,6 +8,7 @@ bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "bedrock")
 bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
 bazel_dep(name = "fsgauntlet")
+bazel_dep(name = "fusewire")
 local_path_override(
     module_name = "fsgauntlet",
     path = "../..",
@@ -22,7 +23,7 @@ git_override(
 
 git_override(
     module_name = "fusewire",
-    commit = "4d64dd520fb1f05083c7ab03d552d03d165cb011",
+    commit = "981129c06ee7e74c5f9cec26b947187fbebc845b",
     remote = "https://github.com/eatnumber1/fusewire.git",
 )
 

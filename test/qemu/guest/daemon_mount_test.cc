@@ -62,7 +62,8 @@ using ::testing::ElementsAre;
 using ::testing::HasSubstr;
 using ::testing::IsEmpty;
 
-// What the example file system (examples/loopback) serves, and where.
+// What fusewire's example file system (its examples/loopback) serves, and
+// where.
 struct LoopbackSpec {
   std::string source;
   std::string mountpoint;
@@ -74,6 +75,7 @@ struct LoopbackSpec {
 absl::StatusOr<LoopbackSpec> NewSpec(std::string_view name) {
   LoopbackSpec spec = {.source = absl::StrCat(TestTmp(), "/", name, "-src"),
                        .mountpoint = absl::StrCat("/mnt/", name)};
+  RETURN_IF_ERROR(TurnOnFuseRing());
   RETURN_IF_ERROR(Mkdir(spec.source));
   RETURN_IF_ERROR(Mkdir(spec.mountpoint));
   return spec;

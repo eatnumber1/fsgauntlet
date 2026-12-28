@@ -9,6 +9,7 @@
 #include <string>
 
 #include "absl/base/nullability.h"
+#include "absl/status/status_macros.h"
 #include "absl/status/statusor.h"
 #include "gtest/gtest.h"
 #include "test/qemu/guest/daemon_mount.h"
@@ -24,6 +25,7 @@ class LoopbackCthon04Test : public dcfs::Cthon04Test {
  protected:
   absl::StatusOr<std::unique_ptr<DaemonMount> absl_nonnull> StartFileSystem(
       const std::string &source, const std::string &mount) const override {
+    RETURN_IF_ERROR(dcfs::TurnOnFuseRing());
     return DaemonMount::Start({.program = "/test/data/loopback",
                                .argv = {"loopback", source, mount},
                                .type = "fuse.loopback",

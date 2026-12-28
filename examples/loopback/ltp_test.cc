@@ -27,6 +27,7 @@ using ::testing::ElementsAre;
 constexpr char kData[] = "/test/data";
 
 TEST(LoopbackLtpTest, EveryLockCasePasses) {
+  ASSERT_THAT(dcfs::TurnOnFuseRing(), IsOk());
   std::string source = absl::StrCat(dcfs::TestTmp(), "/source");
   std::string mount = absl::StrCat(dcfs::TestTmp(), "/mount");
   ASSERT_THAT(dcfs::Mkdir(source), IsOk());
