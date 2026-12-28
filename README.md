@@ -30,11 +30,17 @@ the namespace `dcfs`.
 
 ## Building
 
-`bazel test //...` runs everything but `//examples/loopback:xfstests_test`,
-which takes 17 minutes and has to be named. `--config=sanitize` does so with the
-address and undefined-behaviour sanitizers. CI runs both on
-[BuildBuddy](https://www.buildbuddy.io), which `--config=remote` uses too
-(`buildbuddy.bazelrc`; the key goes into your own `~/.bazelrc`).
+`bazel test //...` runs everything on Linux 6.18, but for
+`//examples/loopback:xfstests_test`, which takes 17 minutes. Name that test, and
+those on the other kernels (their names end in `_6_12` or `_latest`), to run
+them. `--config=sanitize` tests with the address and undefined-behaviour
+sanitizers.
+
+CI runs both on each change, and with them `//test/qemu:other_kernels` and
+`//third_party/pynfs:other_kernels`, which test the harness and the runners of
+the suites on the other kernels. Every night it runs all the tests that have to
+be named. It uses [BuildBuddy](https://www.buildbuddy.io), as `--config=remote`
+does (`buildbuddy.bazelrc`; the key goes into your own `~/.bazelrc`).
 
 ## The rules
 
