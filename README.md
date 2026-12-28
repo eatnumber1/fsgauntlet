@@ -3,13 +3,14 @@
 Runs the tests of a file system in QEMU guests, from Bazel: your own GoogleTest
 tests, and the xfstests, pjdfstest, SibylFS, LTP, Connectathon and pynfs suites.
 
-[`examples/loopback`](examples/loopback) shows how: a small FUSE file system, its
-tests, and all of the suites. A guest is a QEMU machine or User-Mode Linux, with
-Linux 6.12, 6.18 or 7.3, and ext4, XFS and btrfs disks.
+[`examples/loopback`](examples/loopback) shows how: a small FUSE file system,
+its tests, and all of the suites. A guest is a QEMU machine or User-Mode Linux,
+with Linux 6.12, 6.18 or 7.3, and ext4, XFS and btrfs disks.
 
-The guests themselves come from [bedrock](https://github.com/eatnumber1/bedrock),
-which runs any program in one: the kernels, QEMU, the Debian packages and the test
-rules are there. This repository adds what tests a file system:
+The guests themselves come from
+[bedrock](https://github.com/eatnumber1/bedrock), which runs any program in one:
+the kernels, QEMU, the Debian packages and the test rules are there. This
+repository adds what tests a file system:
 
 | | |
 |---|---|
@@ -18,27 +19,30 @@ rules are there. This repository adds what tests a file system:
 | [`test/qemu/guest/daemon_mount.h`](test/qemu/guest/daemon_mount.h) | starts, stops and crashes a daemon in a test |
 | `test/qemu/guest`, `third_party` | the suites |
 
-[`test/other_module`](test/other_module) is a project that uses it. Such a project
-writes the `git_override`s of `MODULE.bazel` too: Bazel reads only those of the root
-module.
+[`test/other_module`](test/other_module) is a project that uses it. Such a
+project writes the `git_override`s of `MODULE.bazel` too: Bazel reads only those
+of the root module.
 
-It is being split off from [dircachefs](https://github.com/eatnumber1/dircachefs), and
-the files still have the namespace `dcfs`.
+It is being split off from
+[dircachefs](https://github.com/eatnumber1/dircachefs), and the files still have
+the namespace `dcfs`.
 
 ## Building
 
-`bazel test //...` runs everything but `//examples/loopback:xfstests_test`, which takes
-17 minutes and has to be named. `--config=sanitize` does so with the address
-and undefined-behaviour sanitizers. CI runs both on
+`bazel test //...` runs everything but `//examples/loopback:xfstests_test`,
+which takes 17 minutes and has to be named. `--config=sanitize` does so with the
+address and undefined-behaviour sanitizers. CI runs both on
 [BuildBuddy](https://www.buildbuddy.io), which `--config=remote` uses too
 (`buildbuddy.bazelrc`; the key goes into your own `~/.bazelrc`).
 
 ## The rules
 
 `AGENTS.md` has the rules of this project. It is generated: a shared rule is
-changed in [groundrules](https://github.com/eatnumber1/groundrules), and what is
-fsgauntlet's own in `docs/rules/_agents.md`. To take newer rules, move the pin of
-groundrules in `MODULE.bazel`. After either change:
+changed in
+[bedrock](https://github.com/eatnumber1/bedrock/blob/main/groundrules/README.md),
+and what is fsgauntlet's own in `docs/rules/_agents.md`. To take newer rules,
+and the checks that come with them, move the pin of bedrock in `MODULE.bazel`.
+After either change:
 
 ```sh
 bazel build //docs/rules:agents
@@ -47,18 +51,34 @@ install -m 644 bazel-bin/docs/rules/agents.md AGENTS.md
 
 `//docs/rules:agents_current_test` fails until that is done.
 
+[Programs](https://github.com/eatnumber1/bedrock/blob/main/groundrules/README.md#the-checks-of-the-files)
+check some of the rules. Each build runs them on its C and C++, and CI runs them
+on every file. To do that here:
+
+```sh
+bazel run @bedrock//checks:tree_checks
+```
+
+`source_checks.txt` lists what was there before a check came. It only shrinks.
+
+CI also reads the commits of a pull request, with the
+[Weakens check](https://github.com/eatnumber1/bedrock/blob/main/groundrules/README.md#the-weakens-check)
+(`weakens.conf` says what are tests here) and the
+[checks of messages and lists](https://github.com/eatnumber1/bedrock/blob/main/groundrules/README.md#the-other-checks-of-a-range).
+
 ## Submitting a change
 
 Changes reach `main` through [Mergify](https://docs.mergify.com/merge-queue/)'s
 merge queue (`.mergify.yml`). When a pull request is reviewed and its check
 `test` passes, put the label `submit` on it. The queue tests it on top of
-`main` and of the pull requests ahead of it, and submits its commits by a rebase:
-each keeps its message, but its id changes. So it holds only its own commits,
-each fit for `main`.
+`main` and of the pull requests ahead of it, and submits its commits by a
+rebase: each keeps its message, but its id changes. So it holds only its own
+commits, each fit for `main`.
 
-- A push takes the label off (`.github/workflows/submit-label.yml`). Set it again
-  once the new commits are reviewed and that run has ended. If the run failed, run
-  it again first: until it passes, the queue doesn't take the pull request.
+- A push takes the label off (`.github/workflows/submit-label.yml`). Set it
+  again once the new commits are reviewed and that run has ended. If the run
+  failed, run it again first: until it passes, the queue doesn't take the pull
+  request.
 - CI fails if that rebase would give other files than the branch has, as when a
   merge commit resolved a conflict. Rebase the branch on `main` then.
 - The queue takes no pull request from a fork, because its tests could read the

@@ -66,7 +66,8 @@ def xfstests_rootfs(
         # image. The margin is the room for what the guest writes into it: its
         # init, or the test, copies in the file system's programs and, under a
         # sanitizer, the libraries of the initramfs, at most 170 MiB.
-        cmd = "$(location %s) --image xfstests --out $@ --margin 256M" % mkguest_rootfs +
+        cmd = "$(location %s)" % mkguest_rootfs +
+              " --image xfstests --out $@ --margin 256M" +
               " --debugfs $(location %s)" % debugfs +
               " --mke2fs $(location %s)" % mke2fs +
               " --mke2fs-conf $(location %s)" % mke2fs_conf +

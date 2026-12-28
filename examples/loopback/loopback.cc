@@ -24,11 +24,10 @@
 #include <string_view>
 #include <utility>
 #include <variant>
-#include <vector>
 
 #include "absl/cleanup/cleanup.h"
+#include "absl/container/fixed_array.h"
 #include "absl/container/flat_hash_map.h"
-#include "absl/container/node_hash_map.h"
 #include "absl/random/random.h"
 #include "absl/status/status.h"
 #include "absl/status/status_macros.h"
@@ -175,7 +174,7 @@ class Nodes {
 
   dev_t device_;  // the root's
   std::optional<SourceHandles> handles_;
-  absl::node_hash_map<uint64_t, Node> nodes_;
+  absl::flat_hash_map<uint64_t, Node> nodes_;
   absl::flat_hash_map<Identity, uint64_t> by_identity_;
   // The node id of the next object that has none of its own: with handles_, an
   // object of the root's file system has its inode number. This process gives
@@ -199,7 +198,7 @@ class OpenFiles {
   void Close(uint64_t handle) { files_.erase(handle); }
 
  private:
-  absl::node_hash_map<uint64_t, FileDescriptor> files_;
+  absl::flat_hash_map<uint64_t, FileDescriptor> files_;
   uint64_t next_ = 1;
 };
 
@@ -281,16 +280,16 @@ absl::Status ApplyAttributes(const FileDescriptor &object,
 
 // The entries of `directory` from `offset` (0 or an earlier entry's d_off) on,
 // as many as fit in `size` bytes of a reply.
-absl::StatusOr<std::vector<char>> Entries(const FileDescriptor &directory,
-                                          size_t size, uint64_t offset) {
+absl::StatusOr<std::string> Entries(const FileDescriptor &directory,
+                                    size_t size, uint64_t offset) {
   RETURN_IF_ERROR(
       syscalls::lseek(directory, static_cast<int64_t>(offset), SEEK_SET)
           .status());
-  std::vector<char> records(size);
+  absl::FixedArray<char> records(size, '\0');
   ASSIGN_OR_RETURN(int64_t read,
                    syscalls::getdents64(directory, records.data(), size));
   using Record = syscalls::linux_dirent64;
-  std::vector<char> reply(size);
+  absl::FixedArray<char> reply(size, '\0');
   dcfs::DirentWriter writer{std::span(reply)};
   std::span<const char> left =
       std::span(records).first(static_cast<size_t>(read));
@@ -309,8 +308,7 @@ absl::StatusOr<std::vector<char>> Entries(const FileDescriptor &directory,
     left =
         left.subspan(Load<uint16_t>(left.subspan(offsetof(Record, d_reclen))));
   }
-  reply.resize(writer.size());
-  return reply;
+  return std::string(reply.data(), writer.size());
 }
 
 // Serves each request the session loop hands it. An operation returns why it
@@ -425,11 +423,11 @@ class Loopback final : public dcfs::RequestHandler {
 
   absl::Status Do(FuseRequest &fr, const RequestHeader &header,
                   const dcfs::ReadlinkRequest & /*r*/) {
-    std::string target(PATH_MAX, '\0');
+    absl::FixedArray<char> target(PATH_MAX, '\0');
     ASSIGN_OR_RETURN(size_t size,
                      syscalls::readlinkat(nodes_.Object(header.nodeid), "",
                                           target.data(), target.size()));
-    return fr.ReplyReadlink(std::string_view(target).substr(0, size));
+    return fr.ReplyReadlink(std::string_view(target.data(), size));
   }
 
   absl::Status Do(FuseRequest &fr, const RequestHeader &header,
@@ -495,7 +493,7 @@ class Loopback final : public dcfs::RequestHandler {
 
   absl::Status Do(FuseRequest &fr, const RequestHeader & /*header*/,
                   const dcfs::ReadRequest &r) {
-    std::string data(r.size, '\0');
+    absl::FixedArray<char> data(r.size, '\0');
     size_t got = 0;
     // A short reply is the end of the file to the kernel, so only that ends
     // it.
@@ -507,7 +505,7 @@ class Loopback final : public dcfs::RequestHandler {
       if (n == 0) break;
       got += n;
     }
-    return fr.ReplyBuf(std::string_view(data).substr(0, got));
+    return fr.ReplyBuf(std::string_view(data.data(), got));
   }
 
   absl::Status Do(FuseRequest &fr, const RequestHeader & /*header*/,
@@ -546,9 +544,9 @@ class Loopback final : public dcfs::RequestHandler {
 
   absl::Status Do(FuseRequest &fr, const RequestHeader & /*header*/,
                   const dcfs::ReaddirRequest &r) {
-    ASSIGN_OR_RETURN(std::vector<char> entries,
+    ASSIGN_OR_RETURN(std::string entries,
                      Entries(files_.Get(r.fh), r.size, r.offset));
-    return fr.ReplyBuf(std::string_view(entries.data(), entries.size()));
+    return fr.ReplyBuf(entries);
   }
 
   // An O_PATH descriptor takes no f*xattr(2) either: by its /proc link, as in
@@ -564,22 +562,22 @@ class Loopback final : public dcfs::RequestHandler {
 
   absl::Status Do(FuseRequest &fr, const RequestHeader &header,
                   const dcfs::GetxattrRequest &r) {
-    std::string value(r.size, '\0');
+    absl::FixedArray<char> value(r.size, '\0');
     ASSIGN_OR_RETURN(
         size_t size,
         syscalls::getxattr(dcfs::ProcFdPath(nodes_.Object(header.nodeid)),
                            r.name, value.data(), value.size()));
-    return ReplyXattr(fr, value, size);
+    return ReplyXattr(fr, std::string_view(value.data(), value.size()), size);
   }
 
   absl::Status Do(FuseRequest &fr, const RequestHeader &header,
                   const dcfs::ListxattrRequest &r) {
-    std::string names(r.size, '\0');
+    absl::FixedArray<char> names(r.size, '\0');
     ASSIGN_OR_RETURN(
         size_t size,
         syscalls::listxattr(dcfs::ProcFdPath(nodes_.Object(header.nodeid)),
                             names.data(), names.size()));
-    return ReplyXattr(fr, names, size);
+    return ReplyXattr(fr, std::string_view(names.data(), names.size()), size);
   }
 
   absl::Status Do(FuseRequest &fr, const RequestHeader &header,
