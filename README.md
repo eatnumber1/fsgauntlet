@@ -82,6 +82,11 @@ commits, each fit for `main`.
 next ones run, and the last step lists those that failed. A pull request from a
 fork gets no key and fails at once.
 
+One step measures with `bazel coverage //test/qemu/... //third_party/pynfs/...`
+how many of the lines and branches of those two directories the tests run, on
+the host and in guests. It fails below `test/qemu/coverage_floor.txt`, and for a
+change that lowers that floor. When the tests run more, raise it.
+
 - A push takes the label off (`.github/workflows/submit-label.yml`). Set it
   again once the new commits are reviewed and that run has ended. If the run
   failed, run it again first: until it passes, the queue doesn't take the pull
