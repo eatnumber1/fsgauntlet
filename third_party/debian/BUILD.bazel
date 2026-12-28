@@ -27,11 +27,11 @@ genrule(
           "$(locations @cthon04//:tlock) $(locations @cthon04//:tlock64) " +
           "$(locations @cthon04//:tlocklfs)",
     tools = [
-        "@bedrock//third_party/debian:mkrootfs",
-        "@bedrock//third_party/e2fsprogs:mke2fs.conf",
         "@bedrock//test/env:debugfs",
         "@bedrock//test/env:host_tools_root",
         "@bedrock//test/env:mke2fs",
+        "@bedrock//third_party/debian:mkrootfs",
+        "@bedrock//third_party/e2fsprogs:mke2fs.conf",
     ],
     visibility = ["//visibility:public"],
 )

@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-module(name = "fsgauntlet", version = "0.1.0")
+module(
+    name = "fsgauntlet",
+    version = "0.1.0",
+)
 
 bazel_dep(name = "abseil-cpp", version = "20260817.0", repo_name = "absl")
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
@@ -152,7 +155,6 @@ http_archive(
 
 # The Debian packages of the guests' images, which bedrock pins.
 debian = use_extension("@bedrock//third_party/debian:pinned.bzl", "pinned")
-
 use_repo(debian, "debian")
 
 http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")

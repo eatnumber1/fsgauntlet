@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("//test/qemu:ltp_lock_tests.bzl", "LTP_LOCK_PROGRAMS")
 load("//test/qemu:qemu_cc_test.bzl", "qemu_cc_test")
 load("//test/qemu:sibylfs_data.bzl", "SIBYLFS_DATA")
 load("//test/qemu:tables.bzl", "TABLES")
 load("//third_party/pynfs:pynfs_test.bzl", "pynfs_guest_tests", "pynfs_rootfs")
-load("@bedrock//tools:style_checks.bzl", "style_findings_here")
 load(":filesystem.bzl", "LOOPBACK")
 
 package(features = ["layering_check"])
@@ -25,17 +25,6 @@ cc_binary(
     visibility = ["//visibility:public"],
     deps = [
         ":source_handles",
-        "@bedrock//bedrock:fork_split",
-        "@fusewire//fusewire:init_choice",
-        "@fusewire//fusewire:fuse_mount",
-        "@fusewire//fusewire:fuse_request",
-        "@fusewire//fusewire:fuse_wire",
-        "@fusewire//fusewire:session_loop",
-        "@bedrock//bedrock:span_of",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock:syscalls_process",
-        "@bedrock//bedrock:termination_signals",
         "@absl//absl/algorithm:container",
         "@absl//absl/cleanup",
         "@absl//absl/container:fixed_array",
@@ -47,6 +36,17 @@ cc_binary(
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
         "@absl//absl/time",
+        "@bedrock//bedrock:fork_split",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock:termination_signals",
+        "@fusewire//fusewire:fuse_mount",
+        "@fusewire//fusewire:fuse_request",
+        "@fusewire//fusewire:fuse_wire",
+        "@fusewire//fusewire:init_choice",
+        "@fusewire//fusewire:session_loop",
     ],
 )
 
@@ -56,14 +56,14 @@ cc_library(
     srcs = ["source_handles.cc"],
     hdrs = ["source_handles.h"],
     deps = [
-        "@bedrock//bedrock:ret_check",
-        "@bedrock//bedrock:span_of",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:syscalls",
         "@absl//absl/algorithm:container",
         "@absl//absl/container:fixed_array",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:statusor",
+        "@bedrock//bedrock:ret_check",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
     ],
 )
 
@@ -76,14 +76,7 @@ qemu_cc_test(
     fs = LOOPBACK,
     deps = [
         ":source_handles",
-        "@bedrock//bedrock:status",
-        "@bedrock//bedrock:syscalls",
-        "@bedrock//bedrock:syscalls_process",
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
         "//test/qemu:daemon_mount",
-        "@bedrock//test/qemu:guest",
-        "@bedrock//test/qemu:spawn",
         "@absl//absl/base:nullability",
         "@absl//absl/cleanup",
         "@absl//absl/status",
@@ -92,6 +85,13 @@ qemu_cc_test(
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:status",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock:syscalls_process",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:guest",
+        "@bedrock//test/qemu:spawn",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -114,13 +114,13 @@ qemu_cc_test(
     fs = LOOPBACK,
     shard_count = 5,
     deps = [
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
         "//test/qemu:daemon_mount",
-        "@bedrock//test/qemu:guest",
         "//test/qemu:pjdfstest",
         "@absl//absl/status:status_matchers",
         "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:guest",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -139,12 +139,12 @@ qemu_cc_test(
     fs = LOOPBACK,
     mem = 640,
     deps = [
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
         "//test/qemu:daemon_mount",
-        "@bedrock//test/qemu:guest",
         "//test/qemu:ltp",
         "@absl//absl/status:status_matchers",
         "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//test/qemu:guest",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -165,15 +165,15 @@ qemu_cc_test(
     fs = LOOPBACK,
     mem = 320,
     deps = [
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
         "//test/qemu:daemon_mount",
-        "@bedrock//test/qemu:guest",
         "//test/qemu:sibylfs",
         "@absl//absl/status:status_macros",
         "@absl//absl/status:status_matchers",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//test/qemu:guest",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -207,8 +207,23 @@ qemu_cc_test(
     ],
 ) for mount, cell, modules in [
     ("local", "Locally", []),
-    ("nfs3", "OverNfs3", ["nfsd", "nfsv3", "lockd"]),
-    ("nfs4", "OverNfs4", ["nfsd", "nfsv4"]),
+    (
+        "nfs3",
+        "OverNfs3",
+        [
+            "nfsd",
+            "nfsv3",
+            "lockd",
+        ],
+    ),
+    (
+        "nfs4",
+        "OverNfs4",
+        [
+            "nfsd",
+            "nfsv4",
+        ],
+    ),
 ]]
 
 # pynfs's locking groups, the loopback exported beside its backing.
@@ -230,6 +245,10 @@ qemu_cc_test(
     name = "xfstests_test",
     size = "enormous",
     srcs = ["xfstests_test.cc"],
+    # Up to two daemons, each with its quarantine, beside the test's programs:
+    # at 3072 MiB on 2026-12-27 the shards had a peak_used of 601 to 1430 MiB,
+    # reclaim_scans=0, and (1430 + 78 MiB kernel reservation) x 1.5 is 2262.
+    asan_mem = 2304,
     data = [
         "xfstests.excluded",
         "xfstests.expected_failures",
@@ -238,10 +257,6 @@ qemu_cc_test(
     dcfs = True,
     disks = [("vdb", "ext4", "2G")],
     fs = LOOPBACK,
-    # Up to two daemons, each with its quarantine, beside the test's programs:
-    # at 3072 MiB on 2026-12-27 the shards had a peak_used of 601 to 1430 MiB,
-    # reclaim_scans=0, and (1430 + 78 MiB kernel reservation) x 1.5 is 2262.
-    asan_mem = 2304,
     mem = 1024,
     modules = [
         "loop",
@@ -252,11 +267,6 @@ qemu_cc_test(
     # 17 minutes.
     tags = ["manual"],
     deps = [
-        "@bedrock//bedrock/testonly:assert_ok_and_assign",
-        "@bedrock//bedrock/testonly:files",
-        "@bedrock//bedrock/testonly:process",
-        "@bedrock//test/qemu:guest",
-        "@bedrock//test/qemu:rootfs_image",
         "//test/qemu:xfstests",
         "//test/qemu:xfstests_lists_lib",
         "@absl//absl/status",
@@ -264,6 +274,11 @@ qemu_cc_test(
         "@absl//absl/status:status_matchers",
         "@absl//absl/status:statusor",
         "@absl//absl/strings",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//bedrock/testonly:files",
+        "@bedrock//bedrock/testonly:process",
+        "@bedrock//test/qemu:guest",
+        "@bedrock//test/qemu:rootfs_image",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
     ],
@@ -272,7 +287,10 @@ qemu_cc_test(
 # What //tools:approved_macros_test scans.
 filegroup(
     name = "all_cxx_sources",
-    srcs = glob(["*.cc", "*.h"]),
+    srcs = glob([
+        "*.cc",
+        "*.h",
+    ]),
     visibility = ["//visibility:private"],
 )
 
