@@ -82,8 +82,11 @@ stripped(
 
 exports_files(
     [
+        "guest/pjdfstest.btrfs.backing_failures",
         "guest/pjdfstest.checks",
+        "guest/pjdfstest.ext4.backing_failures",
         "guest/pjdfstest.shards",
+        "guest/pjdfstest.xfs.backing_failures",
         "guest/sibylfs.ext4.backing_divergences",
     ],
     visibility = ["//visibility:public"],
@@ -454,7 +457,7 @@ cc_library(
     name = "ltp_case_name",
     testonly = 1,
     hdrs = ["ltp_case_name.h"],
-    visibility = ["//visibility:private"],
+    visibility = ["//visibility:public"],
     deps = ["@absl//absl/strings"],
 )
 
