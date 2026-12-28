@@ -1,3 +1,4 @@
 # What the checks of the shared rules let pass (README.md, "The rules"):
 # PATH | REASON | CHECK | COUNT
 # shrink-only: bar-count
+examples/loopback/loopback.cc | a process must not give out the inode numbers of an earlier one | unseeded_random | 1

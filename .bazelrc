@@ -113,6 +113,25 @@ build --host_features=fully_static_link
 # rules"), and what they let pass.
 build --aspects=@bedrock//checks:defs.bzl%source_checks
 build --@bedrock//checks:exceptions=//:source_checks.txt
+# The genrules that make an image or put files in their place: the programs that
+# do the work are built or pinned, and the shell only starts them.
+build --@bedrock//checks:host_programs_allowed=//examples/loopback:rootfs_pynfs
+build --@bedrock//checks:host_programs_allowed=//test/qemu:guest_filesystem_test_build
+build --@bedrock//checks:host_programs_allowed=//test/qemu:guest_filesystem_test_daemon_refusal
+build --@bedrock//checks:host_programs_allowed=//test/qemu:guest_filesystem_test_description_refusal
+build --@bedrock//checks:host_programs_allowed=//test/qemu:xfstests_rootfs
+build --@bedrock//checks:host_programs_allowed=//third_party/debian:rootfs_cthon04
+build --@bedrock//checks:host_programs_allowed=//third_party/pynfs/testonly:parser_boundary_test
+build --@bedrock//checks:host_programs_allowed=//third_party/xfstests:dev_files
+# The builds of other projects, which make headers with a configure script or
+# with cp and sed.
+build --@bedrock//checks:host_programs_allowed=@@+http_archive+liburing//:generate_headers
+build --@bedrock//checks:host_programs_allowed=@@+http_archive+ltp//:configure_run
+build --@bedrock//checks:host_programs_allowed=@@+http_archive+pjdfstest//:config_h
+build --@bedrock//checks:host_programs_allowed=@@+http_archive+xfsprogs//:staged_headers
+build --@bedrock//checks:host_programs_allowed=@@+http_archive+xfstests//:config_h
+build --@bedrock//checks:host_programs_allowed=@@gawk+//:config_h
+build --@bedrock//checks:host_programs_allowed=@@fusewire+//third_party/linux_uapi:fuse_h
 
 # The lint's: the code is still in the namespace of dircachefs.
 build --@bedrock//tools/style_matchers:namespaces=dcfs
