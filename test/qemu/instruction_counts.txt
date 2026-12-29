@@ -3,10 +3,12 @@
 # test fails when one is more than kInstructionPolicyPercent above or
 # below its number. The `fn/` rows are the functions with the most
 # instructions of their own, to say what moved. An operation makes
-# exactly the system calls that have a row `op/NAME:CALL`.
+# exactly the system calls that have a row `op/NAME:CALL`, and gets
+# memory from the heap `op/NAME:allocations` times.
 # shrink-only: count prefix=op/
 # op/NAME COUNT, fn/NAME<TAB>COUNT<TAB>FUNCTION
-op/xfstests_tree 2085766
+op/xfstests_tree 2084912
+op/xfstests_tree:allocations 2285
 op/xfstests_tree:clone 1
 op/xfstests_tree:close 105
 op/xfstests_tree:dup2 1
@@ -21,7 +23,8 @@ op/xfstests_tree:rt_sigprocmask 3
 op/xfstests_tree:set_robust_list 1
 op/xfstests_tree:socketpair 1
 op/xfstests_tree:wait4 1
-op/sqlite_tree 743677
+op/sqlite_tree 740569
+op/sqlite_tree:allocations 949
 op/sqlite_tree:clone 1
 op/sqlite_tree:close 2
 op/sqlite_tree:dup2 1
@@ -34,14 +37,14 @@ op/sqlite_tree:rt_sigprocmask 3
 op/sqlite_tree:set_robust_list 1
 op/sqlite_tree:socketpair 1
 op/sqlite_tree:wait4 1
-fn/xfstests_tree	146892	__memcmp_avx2_movbe
-fn/xfstests_tree	142465	free
+fn/xfstests_tree	147741	__memcmp_avx2_movbe
+fn/xfstests_tree	142273	free
 fn/xfstests_tree	125859	std::__1::pair<absl::lts_20260817::container_internal::btree_iterator<absl::lts_20260817::container_internal::btree_node<absl::lts_20260817::container_internal::map_params_impl<std::__1::basic_string<...
 fn/xfstests_tree	124390	__memset_avx2_unaligned_erms
-fn/xfstests_tree	121485	_int_malloc
+fn/xfstests_tree	120555	_int_malloc
 fn/xfstests_tree	120529	dcfs::(anonymous namespace)::Components(std::__1::basic_string_view<char, std::__1::char_traits<char> >)
-fn/xfstests_tree	116944	__memcpy_avx_unaligned_erms
-fn/xfstests_tree	86768	malloc
+fn/xfstests_tree	116899	__memcpy_avx_unaligned_erms
+fn/xfstests_tree	86654	malloc
 fn/xfstests_tree	84515	dcfs::RootfsTree::ResolveDirectory(std::__1::basic_string_view<char, std::__1::char_traits<char> >)
 fn/xfstests_tree	80987	absl::lts_20260817::StrCat(absl::lts_20260817::AlphaNum const&, absl::lts_20260817::AlphaNum const&, absl::lts_20260817::AlphaNum const&)
 fn/xfstests_tree	79242	std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::append(unsigned long, char)
@@ -52,16 +55,16 @@ fn/xfstests_tree	41299	dcfs::RootfsTree::Place(std::__1::basic_string_view<char,
 fn/xfstests_tree	40594	void std::__1::vector<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::all...
 fn/xfstests_tree	36328	absl::lts_20260817::ByChar::Find(std::__1::basic_string_view<char, std::__1::char_traits<char> >, unsigned long) const
 fn/xfstests_tree	34592	bedrock::syscalls::fstatat(bedrock::DirFd, std::__1::basic_string_view<char, std::__1::char_traits<char> >, int)
-fn/xfstests_tree	31237	__memchr_avx2
+fn/xfstests_tree	31214	__memchr_avx2
 fn/xfstests_tree	30664	void std::__1::deque<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allo...
-fn/sqlite_tree	59151	free
+fn/sqlite_tree	58959	free
 fn/sqlite_tree	56695	dcfs::(anonymous namespace)::Components(std::__1::basic_string_view<char, std::__1::char_traits<char> >)
-fn/sqlite_tree	49929	__memcmp_avx2_movbe
-fn/sqlite_tree	49743	_int_malloc
+fn/sqlite_tree	49559	_int_malloc
+fn/sqlite_tree	47646	__memcmp_avx2_movbe
 fn/sqlite_tree	45825	std::__1::pair<absl::lts_20260817::container_internal::btree_iterator<absl::lts_20260817::container_internal::btree_node<absl::lts_20260817::container_internal::map_params_impl<std::__1::basic_string<...
 fn/sqlite_tree	36118	dcfs::RootfsTree::ResolveDirectory(std::__1::basic_string_view<char, std::__1::char_traits<char> >)
-fn/sqlite_tree	35962	malloc
-fn/sqlite_tree	34463	__memcpy_avx_unaligned_erms
+fn/sqlite_tree	35846	malloc
+fn/sqlite_tree	34430	__memcpy_avx_unaligned_erms
 fn/sqlite_tree	27266	std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::append(unsigned long, char)
 fn/sqlite_tree	25005	dcfs::RootfsTree::PlaceOfFile(std::__1::basic_string_view<char, std::__1::char_traits<char> >)
 fn/sqlite_tree	24726	absl::lts_20260817::StrCat(absl::lts_20260817::AlphaNum const&, absl::lts_20260817::AlphaNum const&, absl::lts_20260817::AlphaNum const&)

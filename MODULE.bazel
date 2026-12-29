@@ -19,7 +19,7 @@ bazel_dep(name = "rules_cc", version = "0.2.25")
 # to write this override too: Bazel reads only the root module's.
 git_override(
     module_name = "bedrock",
-    commit = "eee3a609116a15d178cfa347db180d19d0c9da60",
+    commit = "3bdf7ad5bd4f8e09a50a955d1d0ac2312d180c46",
     remote = "https://github.com/eatnumber1/bedrock.git",
 )
 
@@ -27,13 +27,13 @@ git_override(
 # run on here, and ringwork, which fusewire needs. The same goes for them.
 git_override(
     module_name = "fusewire",
-    commit = "981129c06ee7e74c5f9cec26b947187fbebc845b",
+    commit = "b9a5e20be5e2cd1a44a49c98bf05279ba055676d",
     remote = "https://github.com/eatnumber1/fusewire.git",
 )
 
 git_override(
     module_name = "ringwork",
-    commit = "126b71a0fec850f5729c3452aaa39fd6dcdfafab",
+    commit = "432a03fbe4692e927f20eb5be9ce3a32f3ed33ad",
     remote = "https://github.com/eatnumber1/ringwork.git",
 )
 

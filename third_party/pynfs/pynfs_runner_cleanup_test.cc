@@ -15,6 +15,7 @@
 #include <cstdarg>
 #include <cstddef>
 #include <cstdio>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -30,6 +31,7 @@
 #include "absl/strings/match.h"
 #include "absl/strings/str_cat.h"
 #include "absl/strings/str_join.h"
+#include "absl/types/optional_ref.h"
 #include "bedrock/fd.h"
 #include "bedrock/status.h"
 #include "bedrock/subprocess.h"
@@ -647,6 +649,43 @@ TEST(RunnerCleanup, CompletesTheNormalLifecycle) {
   EXPECT_EQ(RunRunner(fake).exit, 0);
   ExpectReleased(fake);
 }
+
+// The runner finds its tools in the guest's PATH, or in the usual directories
+// if that is unset or empty. In the fake every directory has every tool, so the
+// first one is taken.
+struct PathCase {
+  std::optional<std::string> path;
+  std::string python3;
+};
+
+absl::Status SetPath(absl::optional_ref<const std::string> path) {
+  if (!path.has_value()) return syscalls::unsetenv("PATH");
+  return syscalls::setenv("PATH", *path, /*overwrite=*/true);
+}
+
+class SearchPath : public ::testing::TestWithParam<PathCase> {};
+
+// No proof: none tried, as it is the runner's whole start, with getenv(3) and
+// each program that it runs.
+// NOLINTNEXTLINE(misc-override-with-different-visibility): in the macro.
+TEST_P(SearchPath, IsTheGuestsOrTheUsualDirectories) {
+  std::optional<std::string> before = syscalls::getenv("PATH");
+  absl::Cleanup restore = [&before] { CHECK_OK(SetPath(before)); };
+  CHECK_OK(SetPath(GetParam().path));
+  FakeGuest fake;
+  EXPECT_EQ(RunRunner(fake).exit, 0);
+  EXPECT_THAT(fake.testserver_argvs,
+              ::testing::Each(::testing::Contains(GetParam().python3)));
+}
+
+// NOLINTNEXTLINE(modernize-type-traits): in the macro.
+INSTANTIATE_TEST_SUITE_P(
+    Runner, SearchPath,
+    ::testing::Values(PathCase{.path = "/its/own:/bin",
+                               .python3 = "/its/own/python3"},
+                      PathCase{.path = "", .python3 = "/usr/sbin/python3"},
+                      PathCase{.path = std::nullopt,
+                               .python3 = "/usr/sbin/python3"}));
 
 // dcfs's verdict: SIGTERM is its normal way out and it exits 0 on it
 // (dcfs/mount_dcfs.h, DaemonOutcome: a session stopped by a signal is

@@ -17,7 +17,6 @@
 
 #include <cstddef>
 #include <cstdio>
-#include <cstdlib>
 #include <optional>
 #include <span>
 #include <string>
@@ -247,10 +246,8 @@ struct Tools {
 // The guest's PATH, from this process's environment; the usual directories
 // when the guest's shell gave none.
 std::string SearchPath() {
-  const char *path = std::getenv("PATH");
-  if (path != nullptr && path[0] != '\0') {
-    return path;
-  }
+  std::string path = syscalls::getenv("PATH").value_or("");
+  if (!path.empty()) return path;
   return "/usr/sbin:/usr/bin:/sbin:/bin";
 }
 
