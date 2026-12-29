@@ -98,6 +98,13 @@ changes and no test runs ([the rule](https://github.com/eatnumber1/bedrock/blob/
 It passes over the files that the floor names as unmeasured. For a line that no
 test can run, add a row to `test/qemu/coverage_exempt_lines.md`.
 
+[`instruction_counts_test`](test/qemu/instruction_counts_test.cc) holds which
+system calls, and how many instructions, it takes to lay out the root file
+systems of the guests, to [numbers in a file](test/qemu/instruction_counts.txt)
+([how it works](https://github.com/eatnumber1/bedrock#instructions-of-each-operation)).
+Its failure has the command that corrects the file. For a number that rises, the
+commit needs a line `Grows: test/qemu/instruction_counts.txt REASON`.
+
 - A push takes the label off (`.github/workflows/submit-label.yml`). Set it
   again once the new commits are reviewed and that run has ended. If the run
   failed, run it again first: until it passes, the queue doesn't take the pull
