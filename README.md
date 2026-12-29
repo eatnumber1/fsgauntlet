@@ -93,6 +93,11 @@ how many of the lines and branches of those two directories the tests run, on
 the host and in guests. It fails below `test/qemu/coverage_floor.txt`, and for a
 change that lowers that floor. When the tests run more, raise it.
 
+CI also fails for each line or branch of these directories that a commit adds or
+changes and no test runs ([the rule](https://github.com/eatnumber1/bedrock/blob/main/docs/rules/style/never-lower-coverage.md)).
+It passes over the files that the floor names as unmeasured. For a line that no
+test can run, add a row to `test/qemu/coverage_exempt_lines.md`.
+
 - A push takes the label off (`.github/workflows/submit-label.yml`). Set it
   again once the new commits are reviewed and that run has ended. If the run
   failed, run it again first: until it passes, the queue doesn't take the pull
