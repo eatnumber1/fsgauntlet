@@ -22,8 +22,6 @@ third_party/pynfs/pynfs_runner.cc|DumpDaemonLogs|cert-err33-c|1
 third_party/pynfs/pynfs_runner.cc|Log|cert-err33-c|1
 third_party/pynfs/pynfs_runner.cc|RunDifferentialTest|modernize-use-designated-initializers|1
 third_party/pynfs/pynfs_runner.cc|RunnerMain|cert-err33-c|1
-third_party/pynfs/pynfs_runner.cc|SearchPath|char_pointer_string|1
-third_party/pynfs/pynfs_runner.cc|SearchPath|concurrency-mt-unsafe|1
 third_party/pynfs/pynfs_runner.cc|SplitRequest|modernize-use-designated-initializers|1
 third_party/pynfs/pynfs_runner.cc|StartKnfsd|modernize-use-designated-initializers|1
 third_party/pynfs/pynfs_runner.cc|StopDcfs|status_uninitialized|1

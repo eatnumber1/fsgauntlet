@@ -163,6 +163,7 @@ wrapped_qemu_cc_test(
         "@absl//absl/strings",
         "@absl//absl/strings:str_format",
         "@absl//absl/time",
+        "@absl//absl/types:optional_ref",
         "@absl//absl/types:span",
         "@bedrock//bedrock:span_of",
         "@bedrock//bedrock:status",

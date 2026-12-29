@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-// How many system calls, and instructions, it takes to lay out the root file
-// systems of the guests (guest_rootfs.h). The numbers grow with each file of
-// Debian, of xfstests and of SQLite, which are thousands. No proof tried: it is
-// callgrind that counts.
+// How many system calls, allocations of memory and instructions it takes to lay
+// out the root file systems of the guests (guest_rootfs.h). The numbers grow
+// with each file of Debian, of xfstests and of SQLite, which are thousands. No
+// proof tried: it is callgrind that counts.
 #include "bedrock/testonly/instruction_counts.h"
 
 #include <array>
