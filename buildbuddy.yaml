@@ -68,6 +68,8 @@ actions:
       - run: bazel coverage --keep_going //test/qemu/... //third_party/pynfs/... || echo "FAILED coverage" | tee -a /tmp/failed
       - run: git show origin/main:test/qemu/coverage_floor.txt >/tmp/old_floor && git ls-files >/tmp/sources
       - run: bazel run @bedrock//tools/coverage:coverage_floor -- "$(bazel info output_path)/_coverage/_coverage_report.dat" "$PWD/test/qemu/coverage_floor.txt" /tmp/old_floor /tmp/sources || echo "FAILED coverage_floor" | tee -a /tmp/failed
+      # And each line and branch that the commits add or change.
+      - run: bazel run @bedrock//tools/coverage:diff_coverage -- --base=origin/main --lcov="$(bazel info output_path)/_coverage/_coverage_report.dat" --prefix=test/qemu/ --prefix=third_party/pynfs/ --floor=test/qemu/coverage_floor.txt --exemptions=test/qemu/coverage_exempt_lines.md || echo "FAILED diff_coverage" | tee -a /tmp/failed
       - run: if [[ -e /tmp/failed ]]; then cat /tmp/failed; exit 1; fi
   # The tests with the tag `manual`: those on the other kernels, and the whole of
   # xfstests, which takes 17 minutes on each. The query finds them, so that none
