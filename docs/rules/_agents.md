@@ -16,8 +16,8 @@ What fsgauntlet is, how to test it and how a change is submitted are in
 
 ## What is different in fsgauntlet
 
-fsgauntlet has no Integration session, history gate or lane. Until it has, a
-rule that needs one does not hold, and this does:
+fsgauntlet has no history gate. Until it has, a rule that needs one does not
+hold, and this does:
 
 - Landing: an agent pushes only branches of its own, and never by force over
   another's work. After the one review of a code change, below, an agent puts
