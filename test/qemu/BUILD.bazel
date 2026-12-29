@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+load("@bedrock//bedrock/testonly:instruction_counts_test.bzl", "instruction_counts_test")
 load("@bedrock//test/qemu:host_only.bzl", "HOST_ONLY_CC_COMPATIBLE", "HOST_ONLY_COMPATIBLE")
 load("@bedrock//test/qemu:kernel_facts.bzl", "kernel_facts_test")
 load("@bedrock//test/qemu:stripped.bzl", "stripped")
@@ -614,6 +615,31 @@ cc_test(
         "@bedrock//tools:script_test",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
+    ],
+)
+
+instruction_counts_test(
+    name = "instruction_counts_test",
+    size = "small",
+    timeout = "short",
+    srcs = ["instruction_counts_test.cc"],
+    pins = "instruction_counts.txt",
+    deps = [
+        ":guest_rootfs",
+        "@absl//absl/base:core_headers",
+        "@absl//absl/base:nullability",
+        "@absl//absl/log:check",
+        "@absl//absl/status",
+        "@absl//absl/status:status_macros",
+        "@absl//absl/status:status_matchers",
+        "@absl//absl/status:statusor",
+        "@absl//absl/strings",
+        "@absl//absl/strings:str_format",
+        "@bedrock//bedrock:span_of",
+        "@bedrock//bedrock:syscalls",
+        "@bedrock//bedrock/testonly:assert_ok_and_assign",
+        "@bedrock//tools:script_test",
+        "@googletest//:gtest",
     ],
 )
 
