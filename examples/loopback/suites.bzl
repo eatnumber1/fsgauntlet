@@ -15,7 +15,7 @@ load("//third_party/pynfs:pynfs_test.bzl", "pynfs_guest_tests", "pynfs_rootfs")
 # A test whose library is not linked in whole would have no case, and pass.
 _LINKED = ["--gtest_fail_if_no_test_linked"]
 
-def loopback_suites(program, lists, tables):
+def loopback_suites(program, lists, tables, time_travel_nfs = False):
     """Declares a test for each suite.
 
     Args:
@@ -24,6 +24,9 @@ def loopback_suites(program, lists, tables):
             (pjdfstest.failures, sibylfs.rejected, xfstests.*).
         tables: the guest_tables of the tests. They have no variant on Linux
             6.12 (loopback_not_on in not_on.bzl).
+        time_travel_nfs: run the NFS lock tests under UML on every push
+            and leave the QEMU guests to the nightly run. The caller
+            supplies timeout rows for both _tt_uml tests.
     """
     fs = guest_filesystem(
         name = "loopback",
@@ -108,22 +111,31 @@ def loopback_suites(program, lists, tables):
             ],
         ),
     ]:
-        qemu_cc_test(
-            name = "cthon04_test_%s" % mount,
-            size = "small",
-            srcs = [],
-            args = [
-                "--gtest_filter=Mounts/LoopbackCthon04Test.Tlock1Passes/" + cell,
-                "--gtest_fail_if_no_test_selected",
-            ],
-            dcfs = True,
-            disks = [("vdb", "ext4", "64M")],
-            fs = fs,
-            mem = 320,
-            modules = modules,
-            rootfs = own("//third_party/debian:rootfs_cthon04"),
-            deps = [own("//examples/loopback:cthon04_test_lib")],
-        )
+        # The NFS cells wait for the server. The local cell has no wait.
+        use_clock = time_travel_nfs and mount != "local"
+        for travel in ([False, True] if use_clock else [False]):
+            qemu_cc_test(
+                name = "cthon04_test_" + mount + ("_tt" if travel else ""),
+                size = "small",
+                srcs = [],
+                args = [
+                    "--gtest_filter=Mounts/LoopbackCthon04Test.Tlock1Passes/" +
+                    cell,
+                    "--gtest_fail_if_no_test_selected",
+                ],
+                dcfs = True,
+                disks = [("vda" if travel else "vdb", "ext4", "64M")],
+                fs = fs,
+                kernel_series = "QEMU covers latest" if travel else None,
+                mem = 320,
+                modules = modules,
+                rootfs = own("//third_party/debian:rootfs_cthon04"),
+                tags = ["manual"] if use_clock and not travel else [],
+                time_travel = "ext" if travel else False,
+                uml = travel,
+                uml_sanitizers = travel,
+                deps = [own("//examples/loopback:cthon04_test_lib")],
+            )
 
     # pynfs's locking groups, the loopback exported beside its backing.
     pynfs_rootfs(

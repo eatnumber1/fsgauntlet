@@ -13,6 +13,10 @@ TABLES = guest_tables(
         "//examples/loopback:cthon04_test_local": ("moderate", 173, 6.5, 27.4, "2026-12-26", "plain"),
         "//examples/loopback:cthon04_test_nfs3": ("moderate", 175, 31.9, 48.1, "2026-12-26", "plain"),
         "//examples/loopback:cthon04_test_nfs4": ("moderate", 174, 35.0, 48.8, "2026-12-26", "plain"),
+        # Ten plain runs and one sanitized. Median guest wall and
+        # longest Bazel action, including startup.
+        "//examples/loopback:cthon04_test_nfs3_tt_uml": ("short", 11, 1.8, 4.7, "2026-12-30", "asan"),
+        "//examples/loopback:cthon04_test_nfs4_tt_uml": ("short", 11, 2.2, 8.5, "2026-12-30", "asan"),
         "//examples/loopback:ltp_test": ("moderate", 5, 43.2, 93.9, "2026-12-26", "asan"),
         "//examples/loopback:pjdfstest_test": ("long", 10, 53, 128.6, "2026-12-26", "asan"),
         "//examples/loopback:pynfs_0_test_uml": ("moderate", 8, 16, 27.4, "2026-12-26", "plain"),
