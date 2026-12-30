@@ -114,6 +114,7 @@ loopback_suites(
     lists = "@fusewire//examples/loopback",
     program = "@fusewire//examples/loopback",
     tables = TABLES,
+    time_travel_nfs = True,
 )
 
 # What //tools:approved_macros_test scans.
