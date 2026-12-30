@@ -2,4 +2,11 @@
 # PATH | REASON | CHECK | COUNT
 # shrink-only: bar-count
 test/qemu/guest/cthon04_failure_test.cc | a stand-in of the C library answers in errno | errno_outside_wrappers | 4
+test/qemu/guest/fake_xfstests_check_main.cc | to be removed: DIFF_LENGTH | environment_variables | 1
+test/qemu/guest/ltp_test.cc | to be removed: LTP_BUSYBOX | environment_variables | 1
+test/qemu/guest/pjdfstest_test.cc | to be removed: PJDFSTEST_BUSYBOX | environment_variables | 1
+test/qemu/guest/xfstests_test.cc | to be removed: FAKE_CHECK | environment_variables | 1
+test/qemu/guest_rootfs_test.cc | to be removed: BUSYBOX and MKGUEST_ROOTFS | environment_variables | 2
+test/qemu/pjdfstest_shards_test.cc | to be removed: PJDFSTEST_TABLE, PJDFSTEST_TESTS, PJDFSTEST_SHARDS, PJDFSTEST_CHECKS and PJDFSTEST_LISTS | environment_variables | 5
+third_party/pjdfstest/sleep_test.cc | to be removed: PJDFSTEST_TESTS and BUSYBOX | environment_variables | 2
 third_party/xfstests/BUILD.bazel | it copies each header and library that xfstests needs | shell_in_rules | 1

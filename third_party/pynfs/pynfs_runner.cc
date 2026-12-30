@@ -43,6 +43,7 @@
 #include "bedrock/status.h"
 #include "bedrock/subprocess.h"
 #include "bedrock/syscalls.h"
+#include "bedrock/syscalls_environment.h"
 #include "bedrock/syscalls_process.h"
 #include "bedrock/testonly/files.h"
 #include "bedrock/testonly/process.h"
