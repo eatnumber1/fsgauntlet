@@ -88,8 +88,9 @@ commits, each fit for `main`.
 next ones run, and the last step lists those that failed. A pull request from a
 fork gets no key and fails at once.
 
-One step measures with `bazel coverage //test/qemu/... //third_party/pynfs/...`
-how many of the lines and branches of those two directories the tests run, on
+One step runs `bazel coverage //test/qemu/... //third_party/pynfs/... //examples/loopback:cthon04_test_local`.
+The local lock test exercises the shared Connectathon teardown. The report
+measures how many lines and branches of the first two directories run on
 the host and in guests. It fails below `test/qemu/coverage_floor.txt`, and for a
 change that lowers that floor. When the tests run more, raise it.
 

@@ -447,7 +447,13 @@ class Cthon04Test : public testing::Test {
     // nfsd keeps files of the export open after the unexport; the mount
     // is busy until it is stopped.
     ASSERT_THAT(StopNfsd(), IsOk());
-    ASSERT_THAT(dcfs_->Unmount(), IsOk());
+    // Even after nfsd stops, lockd's deferred closes can still hold the
+    // FUSE mount. Detach it and wait for the daemon, which sees the
+    // unmount only when the last reference goes (Linux 6.18, cleanup_mnt
+    // and fuse_sb_destroy). A leaked reference still hangs the test.
+    ASSERT_THAT(BackingUmount2(Outside(kMnt), MNT_DETACH), IsOk());
+    ASSERT_OK_AND_ASSIGN(int wait_status, dcfs_->Reap());
+    EXPECT_EQ(wait_status, 0) << DescribeWaitStatus(wait_status);
     ASSERT_OK_AND_ASSIGN(std::string log, dcfs_->Log());
     EXPECT_THAT(ErrorLines(log), IsEmpty());
   }
