@@ -64,8 +64,9 @@ actions:
       # this checkout, so nothing else runs meanwhile.
       - run: bazel run @bedrock//tools/own_mistakes -- --base=origin/main || { git checkout -q .; echo "FAILED own_mistakes" | tee -a /tmp/failed; }
       # How much of the harness the tests run, which must not fall below
-      # test/qemu/coverage_floor.txt.
-      - run: bazel coverage --keep_going //test/qemu/... //third_party/pynfs/... || echo "FAILED coverage" | tee -a /tmp/failed
+      # test/qemu/coverage_floor.txt. The local lock cell runs the shared
+      # teardown that the fixture's failure tests do not reach.
+      - run: bazel coverage --keep_going //test/qemu/... //third_party/pynfs/... //examples/loopback:cthon04_test_local || echo "FAILED coverage" | tee -a /tmp/failed
       - run: git show origin/main:test/qemu/coverage_floor.txt >/tmp/old_floor && git ls-files >/tmp/sources
       - run: bazel run @bedrock//tools/coverage:coverage_floor -- "$(bazel info output_path)/_coverage/_coverage_report.dat" "$PWD/test/qemu/coverage_floor.txt" /tmp/old_floor /tmp/sources || echo "FAILED coverage_floor" | tee -a /tmp/failed
       # And each line and branch that the commits add or change.
