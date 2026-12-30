@@ -36,6 +36,7 @@
 #include "bedrock/status.h"
 #include "bedrock/subprocess.h"
 #include "bedrock/syscalls.h"
+#include "bedrock/syscalls_environment.h"
 #include "bedrock/testonly/files.h"
 #include "bedrock/testonly/wrapper_calls.h"
 #include "gmock/gmock.h"
