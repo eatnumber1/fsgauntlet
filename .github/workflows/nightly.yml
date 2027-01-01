@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# The tests that `//:presubmit` leaves out, those with the tag `manual`: on the
+# other kernels, and the whole of xfstests, which takes 17 minutes on each. The
+# query finds them, so that none has to be added here. They run once a night on
+# main, with the builds and tests on BuildBuddy's executors. Nobody has to look:
+# GitHub tells of a run that failed.
+name: nightly
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    runs-on: ubuntu-24.04
+    # Only to end a hang.
+    timeout-minutes: 180
+    steps:
+      # The key goes into ~/.bazelrc, where buildbuddy.bazelrc looks for it.
+      - run: printf '%s\n' "common:remote --remote_header=x-buildbuddy-api-key=${KEY:?the repository has no secret BUILDBUDDY_API_KEY}" "common:remote --bes_header=x-buildbuddy-api-key=$KEY" "common --config=remote --jobs=200 --noshow_progress --color=no --curses=no" >"$HOME/.bazelrc"
+        env:
+          KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: bazel query 'attr(tags, "\bmanual\b", tests(//...))' >/tmp/manual
+      - run: bazel test --keep_going --target_pattern_file=/tmp/manual

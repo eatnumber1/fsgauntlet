@@ -789,7 +789,7 @@ xfstests_rootfs(
 )
 
 # The tests on the other kernels of the guests, which `//...` leaves out: the
-# presubmit names this (buildbuddy.yaml).
+# presubmit names this (presubmit.yml).
 test_suite(
     name = "other_kernels",
     tags = ["manual"],
