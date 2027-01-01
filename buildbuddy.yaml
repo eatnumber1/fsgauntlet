@@ -53,8 +53,11 @@ actions:
       - run: bazel test --keep_going //... //test/qemu:other_kernels //third_party/pynfs:other_kernels || echo "FAILED tests" | tee -a /tmp/failed
       # The address and undefined-behaviour sanitizers.
       - run: bazel test --keep_going --config=sanitize //... || echo "FAILED tests sanitize" | tee -a /tmp/failed
-      # A module that depends on this one.
-      - run: (cd test/other_module && bazel test --keep_going //...) || echo "FAILED test/other_module" | tee -a /tmp/failed
+      # A module that depends on this one. It has an output base of its own:
+      # BuildBuddy gives all Bazel runs of a machine the same one, and a server
+      # serves one module, so with that one each change of the module ended the
+      # server and what it had read of the tree.
+      - run: (cd test/other_module && bazel --output_base="$HOME/other_module" test --keep_going //...) || echo "FAILED test/other_module" | tee -a /tmp/failed
       # Every file against the shared rules.
       - run: bazel run @bedrock//checks:tree_checks || echo "FAILED tree_checks" | tee -a /tmp/failed
       # The commits as the queue will submit them. On main there are none.
