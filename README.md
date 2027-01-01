@@ -42,6 +42,18 @@ the suites on the other kernels. Every night it runs all the tests that have to
 be named. It uses [BuildBuddy](https://www.buildbuddy.io), as `--config=remote`
 does (`buildbuddy.bazelrc`; the key goes into your own `~/.bazelrc`).
 
+Who can push here needs no key: the workflow `.github/workflows/run.yml` runs
+one Bazel command on a pushed branch. Bazel is then on a runner of GitHub's, and
+the builds and tests are on BuildBuddy.
+
+```bash
+gh workflow run run.yml --ref BRANCH -f command='test //...'
+gh run list --workflow=run.yml --branch=BRANCH
+```
+
+With `-f commands='["test //a", "test //b"]'` instead, each command has a job of
+its own, and four of them run at once.
+
 ## The rules
 
 `AGENTS.md` has the rules of this project. It is generated: a shared rule is
@@ -82,11 +94,11 @@ merge queue (`.mergify.yml`). When a pull request is reviewed and its checks
 it, and submits its commits by a rebase: each keeps its message, but its id
 changes. So it holds only its own commits, each fit for `main`.
 
-[BuildBuddy](https://www.buildbuddy.io/docs/workflows-config) makes that check
-(`buildbuddy.yaml`) on a saved machine, whose Bazel has read the tree already;
-`main`'s run once a day keeps the machine fresh. A step that fails lets the
-next ones run, and the last step lists those that failed. A pull request from a
-fork gets no key and fails at once.
+[BuildBuddy](https://www.buildbuddy.io/docs/workflows-config) makes the check
+`//:presubmit` (`buildbuddy.yaml`) on a saved machine, whose Bazel has read the
+tree already; `main`'s run once a day keeps the machine fresh. A step that fails
+lets the next ones run, and the last step lists those that failed. A pull
+request from a fork gets no key and fails at once.
 
 One step runs `bazel coverage //test/qemu/... //third_party/pynfs/... //examples/loopback:cthon04_test_local`.
 The local lock test exercises the shared Connectathon teardown. The report
