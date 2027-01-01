@@ -8,7 +8,7 @@
 # shrink-only: count prefix=op/
 # op/NAME COUNT, fn/NAME<TAB>COUNT<TAB>FUNCTION
 op/xfstests_tree 2084912
-op/xfstests_tree:allocations 2285
+op/xfstests_tree:allocations 2282
 op/xfstests_tree:clone 1
 op/xfstests_tree:close 105
 op/xfstests_tree:dup2 1
@@ -24,7 +24,7 @@ op/xfstests_tree:set_robust_list 1
 op/xfstests_tree:socketpair 1
 op/xfstests_tree:wait4 1
 op/sqlite_tree 740569
-op/sqlite_tree:allocations 949
+op/sqlite_tree:allocations 946
 op/sqlite_tree:clone 1
 op/sqlite_tree:close 2
 op/sqlite_tree:dup2 1
